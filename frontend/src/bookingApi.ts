@@ -1,4 +1,5 @@
 import { localDateKey } from './calendar'
+import { customerCompanions } from './data'
 import type {
   BookingStatus,
   CreateDemoBookingInput,
@@ -7,7 +8,7 @@ import type {
 
 export type BookingApi = {
   list: () => DemoBooking[]
-  create: (input: CreateDemoBookingInput) => DemoBooking
+  create: (input: CreateDemoBookingInput) => DemoBooking | null
   cancel: (referenceId: string) => DemoBooking | null
   respond: (referenceId: string, status: 'Accepted' | 'Declined') => DemoBooking | null
 }
@@ -153,8 +154,16 @@ const updateStatus = (
 export const demoBookingApi: BookingApi = {
   list: readBookings,
   create: (input) => {
+    const companion = customerCompanions.find(item => item.id === input.companionId)
+    const date = new Date(`${input.date}T00:00:00`)
+    if (!companion || !Number.isFinite(date.getTime()) || localDateKey(date) !== input.date ||
+        input.date < localDateKey() || !companion.availableActivities.includes(input.activity) ||
+        !companion.timeSlots.includes(input.startTime) || ![1, 2, 4, 6].includes(input.duration) ||
+        input.amount !== companion.pricePerHour * input.duration) return null
     const booking: DemoBooking = {
       ...input,
+      companionName: companion.name,
+      companionCity: companion.city,
       referenceId: `TM-${Date.now().toString(36).toUpperCase()}-${Math.random()
         .toString(36)
         .slice(2, 7)
