@@ -98,3 +98,12 @@ test('refund state cannot skip steps or return to a failed payment', () => {
   assert.equal(api.requestRefund(id), null)
   assert.equal(api.markFailed(id), null)
 })
+
+test('receipt reflects the current transaction and all actual demo amounts', () => {
+  const { buildDemoReceipt } = load('receipt')
+  const receipt = buildDemoReceipt({ bookingReference: 'TM-123', transactionReference: 'PAY-TM-123', status: 'Refunded', bookingAmountPaise: 12550, platformFeePaise: 1255, totalPaise: 13805, updatedAt: '2026-01-01T00:00:00Z' })
+  assert.match(receipt, /PAY-TM-123/)
+  assert.match(receipt, /Total: INR 138.05/)
+  assert.match(receipt, /Refunded/)
+  assert.match(receipt, /no real payment/)
+})

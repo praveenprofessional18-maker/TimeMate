@@ -10,6 +10,7 @@ import {
   subscribeToDemoPayments,
 } from '../paymentApi'
 import type { DemoPayment } from '../types'
+import { buildDemoReceipt } from '../receipt'
 
 type GirlsCheckoutPageProps = {
   bookingId: string
@@ -108,11 +109,13 @@ export function GirlsCheckoutPage({ bookingId }: GirlsCheckoutPageProps) {
 
   const downloadReceipt = (receiptPayment: DemoPayment) => {
     const link = document.createElement('a')
-    link.href = `/receipts/${receiptPayment.transactionReference}.txt`
+    const url = URL.createObjectURL(new Blob([buildDemoReceipt(receiptPayment)], { type: 'text/plain;charset=utf-8' }))
+    link.href = url
     link.download = `${receiptPayment.transactionReference}.txt`
     document.body.appendChild(link)
     link.click()
     link.remove()
+    window.setTimeout(() => URL.revokeObjectURL(url), 1000)
   }
 
   if (!booking || booking.status !== 'Accepted') {
