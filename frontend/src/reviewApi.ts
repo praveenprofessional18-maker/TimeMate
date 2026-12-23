@@ -1,4 +1,5 @@
 import type { CreateDemoReviewInput, DemoReview } from './types'
+import { demoBookingApi } from './bookingApi'
 
 export type ReviewApi = {
   list: () => DemoReview[]
@@ -42,11 +43,17 @@ export const demoReviewApi: ReviewApi = {
       (review) => review.bookingReference === bookingReference,
     ) ?? null,
   create: (input) => {
+    const booking = demoBookingApi.list().find(item => item.referenceId === input.bookingReference)
+    const feedback = input.feedback.trim()
+    if (booking?.status !== 'Completed' || !Number.isInteger(input.rating) ||
+        input.rating < 1 || input.rating > 5 || !feedback || feedback.length > 1000) return null
     if (readReviews().some((review) => review.bookingReference === input.bookingReference)) {
       return null
     }
     const review: DemoReview = {
       ...input,
+      companionName: booking.companionName,
+      feedback,
       createdAt: new Date().toISOString(),
     }
     saveReviews([...readReviews(), review])
