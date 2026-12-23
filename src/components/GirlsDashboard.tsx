@@ -1,30 +1,13 @@
 import { Bell, UserRound } from 'lucide-react'
-import { useMemo, useState } from 'react'
+import { useMemo, useState, useSyncExternalStore } from 'react'
+import {
+  getDemoBookingsSnapshot,
+  subscribeToDemoBookings,
+} from '../bookingApi'
 import { categories, customerCompanions } from '../data'
 import type { Companion, SearchFilters } from '../types'
 import { CompanionCard } from './CompanionCard'
 import { SearchBar } from './SearchBar'
-
-const upcomingBookings = [
-  {
-    id: 1,
-    companion: 'Karan',
-    activity: 'Coffee & conversation',
-    date: '24 Dec 2026',
-    time: '4:00 PM',
-    city: 'Chennai',
-    price: '₹2,400',
-  },
-  {
-    id: 2,
-    companion: 'Arjun',
-    activity: 'Movies',
-    date: '27 Dec 2026',
-    time: '7:30 PM',
-    city: 'Bengaluru',
-    price: '₹8,400',
-  },
-]
 
 const notifications = [
   {
@@ -45,6 +28,14 @@ export function GirlsDashboard() {
   const [selectedCompanion, setSelectedCompanion] = useState<Companion | null>(null)
   const [favouriteIds, setFavouriteIds] = useState<number[]>([101, 103])
   const [readNotificationIds, setReadNotificationIds] = useState<number[]>([])
+  const demoBookings = useSyncExternalStore(
+    subscribeToDemoBookings,
+    getDemoBookingsSnapshot,
+    getDemoBookingsSnapshot,
+  )
+  const upcomingBookings = demoBookings
+    .filter((booking) => booking.status === 'Pending' || booking.status === 'Accepted')
+    .slice(0, 2)
 
   const filteredCompanions = useMemo(() => {
     if (!searchFilters) return customerCompanions
@@ -83,8 +74,11 @@ export function GirlsDashboard() {
           <nav aria-label="Customer dashboard" className="hidden items-center gap-7 md:flex">
             <a href="#find" className="text-sm font-semibold hover:text-plum">Find companions</a>
             <a href="#bookings" className="text-sm font-semibold hover:text-plum">Bookings</a>
+            <a href="/girls/messages" className="text-sm font-semibold hover:text-plum">Messages</a>
             <a href="#notifications" className="text-sm font-semibold hover:text-plum">Notifications</a>
-            <a href="#profile" className="text-sm font-semibold hover:text-plum">Profile</a>
+            <a href="/girls/profile" className="text-sm font-semibold hover:text-plum">Profile</a>
+            <a href="/girls/reviews" className="text-sm font-semibold hover:text-plum">Reviews</a>
+            <a href="/girls/safety" className="text-sm font-semibold hover:text-plum">Safety</a>
           </nav>
           <span className="text-xs font-bold uppercase tracking-[0.18em] text-plum">
             Girls Module · Demo
@@ -226,27 +220,33 @@ export function GirlsDashboard() {
             </div>
             <div className="border-t border-ink/20">
               {upcomingBookings.map((booking) => (
-                <details key={booking.id} className="group border-b border-ink/20 py-5">
+                <details key={booking.referenceId} className="group border-b border-ink/20 py-5">
                   <summary className="cursor-pointer list-none">
                     <span className="flex flex-col justify-between gap-3 sm:flex-row sm:items-baseline">
                       <span>
                         <span className="block font-serif text-2xl">{booking.activity}</span>
                         <span className="mt-1 block text-sm text-ink/60">
-                          with {booking.companion} · {booking.city}
+                          with {booking.companionName} · {booking.companionCity}
                         </span>
                       </span>
                       <span className="text-sm font-semibold text-plum">
-                        {booking.date} · {booking.time}
+                        {booking.date} · {booking.startTime}
                       </span>
                     </span>
                   </summary>
                   <div className="mt-5 grid gap-3 border-t border-ink/10 pt-5 text-sm sm:grid-cols-3">
-                    <p><span className="text-ink/55">Demo price</span><br />{booking.price}</p>
-                    <p><span className="text-ink/55">Status</span><br />Demo reservation</p>
+                    <p><span className="text-ink/55">Demo price</span><br />₹{booking.amount.toLocaleString('en-IN')}</p>
+                    <p><span className="text-ink/55">Status</span><br />{booking.status}</p>
                     <p><span className="text-ink/55">Meeting</span><br />Public place to agree</p>
                   </div>
                 </details>
               ))}
+              <a
+                href="/girls/bookings"
+                className="mt-6 inline-block border-b border-ink pb-1 text-sm font-semibold"
+              >
+                Manage all demo bookings
+              </a>
             </div>
           </div>
         </section>
@@ -350,6 +350,12 @@ export function GirlsDashboard() {
                   This is a demo profile. No real account, identity check or
                   backend authentication is connected.
                 </p>
+                <a
+                  href="/girls/profile"
+                  className="mt-4 inline-block border-b border-ink pb-1 text-sm font-semibold"
+                >
+                  Open full demo profile
+                </a>
               </div>
             </div>
           </div>

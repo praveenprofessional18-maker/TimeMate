@@ -1,11 +1,10 @@
 import { useMemo, useState } from 'react'
+import { demoBookingApi } from '../bookingApi'
 import { customerCompanions } from '../data'
 
 type GirlsCompanionPageProps = {
   companionId: number
 }
-
-type BookingStatus = 'Pending' | 'Accepted' | 'Declined' | 'Cancelled'
 
 const durations = [1, 2, 4, 6]
 
@@ -18,7 +17,7 @@ export function GirlsCompanionPage({ companionId }: GirlsCompanionPageProps) {
   const [date, setDate] = useState('')
   const [startTime, setStartTime] = useState('')
   const [duration, setDuration] = useState(2)
-  const [status, setStatus] = useState<BookingStatus | null>(null)
+  const [requestSent, setRequestSent] = useState(false)
   const [errors, setErrors] = useState<Record<string, string>>({})
 
   const totalPrice = useMemo(
@@ -49,14 +48,19 @@ export function GirlsCompanionPage({ companionId }: GirlsCompanionPageProps) {
     if (!date) nextErrors.date = 'Choose a date.'
     if (!startTime) nextErrors.startTime = 'Choose a start time.'
     setErrors(nextErrors)
-    if (Object.keys(nextErrors).length === 0) setStatus('Pending')
-  }
-
-  const statusCopy = {
-    Pending: 'Customer request sent. Waiting for the companion’s acceptance.',
-    Accepted: 'Mutual acceptance complete. This is a demo booking only.',
-    Declined: 'The companion declined this demo request.',
-    Cancelled: 'This demo booking request was cancelled.',
+    if (Object.keys(nextErrors).length === 0) {
+      demoBookingApi.create({
+        companionId: companion.id,
+        companionName: companion.name,
+        companionCity: companion.city,
+        activity,
+        date,
+        startTime,
+        duration,
+        amount: totalPrice,
+      })
+      setRequestSent(true)
+    }
   }
 
   return (
@@ -218,7 +222,7 @@ export function GirlsCompanionPage({ companionId }: GirlsCompanionPageProps) {
                 </p>
               </div>
 
-              {!status ? (
+              {!requestSent ? (
                 <button
                   type="submit"
                   className="mt-7 w-full rounded-full bg-[linear-gradient(110deg,#F4D79A_0%,#E6B16C_48%,#BC7648_100%)] px-6 py-3.5 font-semibold text-ink"
@@ -230,37 +234,17 @@ export function GirlsCompanionPage({ companionId }: GirlsCompanionPageProps) {
                   <p className="text-xs font-bold uppercase tracking-[0.18em] text-plum">
                     Demo booking status
                   </p>
-                  <h3 className="mt-2 font-serif text-3xl">{status}</h3>
-                  <p className="mt-3 text-sm leading-6 text-ink/65">{statusCopy[status]}</p>
-
-                  {status === 'Pending' && (
-                    <div className="mt-5">
-                      <p className="text-sm font-semibold">Simulate companion response</p>
-                      <div className="mt-3 flex flex-col gap-3 sm:flex-row">
-                        <button type="button" onClick={() => setStatus('Accepted')} className="flex-1 rounded-full bg-ink px-5 py-3 font-semibold text-cream">
-                          Accept request
-                        </button>
-                        <button type="button" onClick={() => setStatus('Declined')} className="flex-1 rounded-full border border-ink/25 px-5 py-3 font-semibold">
-                          Decline request
-                        </button>
-                      </div>
-                      <button type="button" onClick={() => setStatus('Cancelled')} className="mt-4 text-sm font-semibold text-plum">
-                        Cancel my request
-                      </button>
-                    </div>
-                  )}
-
-                  {status === 'Accepted' && (
-                    <button type="button" onClick={() => setStatus('Cancelled')} className="mt-5 text-sm font-semibold text-plum">
-                      Cancel demo booking
-                    </button>
-                  )}
-
-                  {(status === 'Declined' || status === 'Cancelled') && (
-                    <button type="button" onClick={() => setStatus(null)} className="mt-5 text-sm font-semibold text-plum">
-                      Start a new demo request
-                    </button>
-                  )}
+                  <h3 className="mt-2 font-serif text-3xl">Pending</h3>
+                  <p className="mt-3 text-sm leading-6 text-ink/65">
+                    Customer request saved. Waiting for a separate companion
+                    response. Customers cannot accept their own requests.
+                  </p>
+                  <a
+                    href="/girls/bookings"
+                    className="mt-5 inline-block border-b border-ink pb-1 text-sm font-semibold"
+                  >
+                    View demo booking
+                  </a>
                 </div>
               )}
             </form>
