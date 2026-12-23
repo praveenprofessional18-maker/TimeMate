@@ -50,7 +50,7 @@ export function GirlsCompanionPage({ companionId }: GirlsCompanionPageProps) {
     if (!startTime) nextErrors.startTime = 'Choose a start time.'
     setErrors(nextErrors)
     if (Object.keys(nextErrors).length === 0) {
-      demoBookingApi.create({
+      const created = demoBookingApi.create({
         companionId: companion.id,
         companionName: companion.name,
         companionCity: companion.city,
@@ -60,6 +60,10 @@ export function GirlsCompanionPage({ companionId }: GirlsCompanionPageProps) {
         duration,
         amount: totalPrice,
       })
+      if (!created) {
+        setErrors({ date: 'Check the date, activity, time slot and duration.' })
+        return
+      }
       setRequestSent(true)
     }
   }

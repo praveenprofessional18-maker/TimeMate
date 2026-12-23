@@ -153,3 +153,16 @@ test('payment creation requires accepted booking and venue with correct integer 
   assert.equal(api.create(input).status, 'Paid')
   assert.equal(api.create(input).transactionReference, 'PAY-DEMO-TM-DEMO-2401')
 })
+
+test('booking creation validates companion, slot, duration, date and amount', () => {
+  const { demoBookingApi: api } = load('bookingApi')
+  const { localDateKey } = load('calendar')
+  const input = { companionId: 101, companionName: 'Wrong', companionCity: 'Wrong', activity: 'Coffee & conversation', date: localDateKey(new Date(Date.now() + 86400000)), startTime: '4:00 PM', duration: 2, amount: 4800 }
+  assert.equal(api.create({ ...input, date: '2000-01-01' }), null)
+  assert.equal(api.create({ ...input, duration: 3 }), null)
+  assert.equal(api.create({ ...input, startTime: '2:00 AM' }), null)
+  assert.equal(api.create({ ...input, amount: 1 }), null)
+  const created = api.create(input)
+  assert.equal(created.status, 'Pending')
+  assert.equal(created.companionName, 'Karan')
+})
