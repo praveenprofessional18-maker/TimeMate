@@ -43,3 +43,13 @@ test('demo profile is separate from account credentials', () => {
   saveDemoProfile(getDemoProfileSnapshot())
   assert.equal(Object.hasOwn(JSON.parse(storage.get('timemate-demo-profile')), 'password'), false)
 })
+
+test('only valid booking transitions are persisted', () => {
+  const { demoBookingApi: api } = load('bookingApi')
+  assert.equal(api.respond('TM-DEMO-2404', 'Accepted'), null)
+  assert.equal(api.cancel('TM-DEMO-2403'), null)
+  assert.equal(api.respond('TM-DEMO-2402', 'Accepted').status, 'Accepted')
+  assert.equal(api.respond('TM-DEMO-2402', 'Declined'), null)
+  assert.equal(api.cancel('TM-DEMO-2402').status, 'Cancelled')
+  assert.equal(api.respond('TM-DEMO-2402', 'Accepted'), null)
+})

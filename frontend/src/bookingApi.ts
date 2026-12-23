@@ -134,6 +134,12 @@ const updateStatus = (
   referenceId: string,
   status: BookingStatus,
 ): DemoBooking | null => {
+  const current = readBookings().find((booking) => booking.referenceId === referenceId)
+  if (!current) return null
+  const allowed = status === 'Cancelled'
+    ? ['Pending', 'Accepted'].includes(current.status)
+    : current.status === 'Pending' && ['Accepted', 'Declined'].includes(status)
+  if (!allowed) return null
   const updated = readBookings().map((booking) =>
     booking.referenceId === referenceId ? { ...booking, status } : booking,
   )
