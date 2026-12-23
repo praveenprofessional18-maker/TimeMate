@@ -160,6 +160,10 @@ export const demoBookingApi: BookingApi = {
         input.date < localDateKey() || !companion.availableActivities.includes(input.activity) ||
         !companion.timeSlots.includes(input.startTime) || ![1, 2, 4, 6].includes(input.duration) ||
         input.amount !== companion.pricePerHour * input.duration) return null
+    if (readBookings().some(item =>
+      ['Pending', 'Accepted'].includes(item.status) &&
+      item.companionId === input.companionId &&
+      item.date === input.date && item.startTime === input.startTime)) return null
     const booking: DemoBooking = {
       ...input,
       companionName: companion.name,
