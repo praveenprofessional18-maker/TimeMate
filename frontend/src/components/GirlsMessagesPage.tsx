@@ -84,7 +84,10 @@ export function GirlsMessagesPage({ bookingReference }: GirlsMessagesPageProps) 
       return
     }
     if (!selectedBooking) return
-    demoChatApi.sendCustomerMessage(selectedBooking.referenceId, text)
+    if (!demoChatApi.sendCustomerMessage(selectedBooking.referenceId, text)) {
+      setMessageError('Chat is unavailable or the message exceeds 1000 characters.')
+      return
+    }
     setMessageText('')
     setMessageError('')
   }

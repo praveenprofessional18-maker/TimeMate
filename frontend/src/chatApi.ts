@@ -1,3 +1,4 @@
+import { demoBookingApi } from './bookingApi'
 import type {
   DemoChatMessage,
   MeetingVenueProposal,
@@ -5,7 +6,7 @@ import type {
 
 export type ChatApi = {
   listMessages: (bookingReference: string) => DemoChatMessage[]
-  sendCustomerMessage: (bookingReference: string, text: string) => DemoChatMessage
+  sendCustomerMessage: (bookingReference: string, text: string) => DemoChatMessage | null
   markRead: (bookingReference: string) => void
   getVenueProposal: (bookingReference: string) => MeetingVenueProposal | null
   acceptVenueProposal: (bookingReference: string) => MeetingVenueProposal | null
@@ -109,12 +110,18 @@ export const demoChatApi: ChatApi = {
       (message) => message.bookingReference === bookingReference,
     ),
   sendCustomerMessage: (bookingReference, text) => {
+    const cleaned = text.trim()
+    if (!cleaned || cleaned.length > 1000 ||
+        readStore().blocked.includes(bookingReference) ||
+        !demoBookingApi.list().some(item => item.referenceId === bookingReference && item.status === 'Accepted')) {
+      return null
+    }
     const message: DemoChatMessage = {
       id: `TM-MESSAGE-${Date.now()}-${Math.random().toString(36).slice(2, 6)}`,
       bookingReference,
       sender: 'customer',
       kind: 'text',
-      text,
+      text: cleaned,
       timestamp: new Date().toISOString(),
       read: true,
     }

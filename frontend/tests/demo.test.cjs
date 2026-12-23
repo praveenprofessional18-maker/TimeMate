@@ -65,3 +65,13 @@ test('reviews require a completed booking, valid rating and one review per booki
   assert.equal(review.feedback, 'Good')
   assert.equal(api.create(input), null)
 })
+
+test('chat sends only nonblank bounded messages for accepted unblocked bookings', () => {
+  const { demoChatApi: api } = load('chatApi')
+  assert.equal(api.sendCustomerMessage('TM-DEMO-2402', 'hello'), null)
+  assert.equal(api.sendCustomerMessage('TM-DEMO-2401', ' '), null)
+  assert.equal(api.sendCustomerMessage('TM-DEMO-2401', 'x'.repeat(1001)), null)
+  assert.equal(api.sendCustomerMessage('TM-DEMO-2401', ' hello ').text, 'hello')
+  api.blockConversation('TM-DEMO-2401', 'Karan')
+  assert.equal(api.sendCustomerMessage('TM-DEMO-2401', 'hello'), null)
+})
