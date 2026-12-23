@@ -55,12 +55,16 @@ export function GirlsReviewsPage() {
       setError('This booking already has a demo review.')
       return
     }
-    demoReviewApi.create({
+    const created = demoReviewApi.create({
       bookingReference: booking.referenceId,
       companionName: booking.companionName,
       rating,
       feedback: feedback.trim(),
     })
+    if (!created) {
+      setError('Choose a completed booking and enter a review of up to 1000 characters.')
+      return
+    }
     setSubmitted(true)
     setError('')
   }

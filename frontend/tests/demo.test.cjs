@@ -53,3 +53,15 @@ test('only valid booking transitions are persisted', () => {
   assert.equal(api.cancel('TM-DEMO-2402').status, 'Cancelled')
   assert.equal(api.respond('TM-DEMO-2402', 'Accepted'), null)
 })
+
+test('reviews require a completed booking, valid rating and one review per booking', () => {
+  const { demoReviewApi: api } = load('reviewApi')
+  const input = { bookingReference: 'TM-DEMO-2404', companionName: 'Wrong', rating: 5, feedback: ' Good ' }
+  assert.equal(api.create({ ...input, bookingReference: 'TM-DEMO-2402' }), null)
+  assert.equal(api.create({ ...input, rating: 0 }), null)
+  assert.equal(api.create({ ...input, feedback: ' ' }), null)
+  const review = api.create(input)
+  assert.equal(review.companionName, 'Karan')
+  assert.equal(review.feedback, 'Good')
+  assert.equal(api.create(input), null)
+})
