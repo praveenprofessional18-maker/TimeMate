@@ -87,3 +87,14 @@ test('blocked conversations cannot accept a venue', () => {
   api.blockConversation('TM-DEMO-2401', 'Karan')
   assert.equal(api.acceptVenueProposal('TM-DEMO-2401'), null)
 })
+
+test('refund state cannot skip steps or return to a failed payment', () => {
+  const { demoPaymentApi: api } = load('paymentApi')
+  const { transactionReference: id } = api.create({ bookingReference: 'TM-DEMO-2401', bookingAmountPaise: 480000, platformFeePaise: 48000, totalPaise: 528000 })
+  assert.equal(api.completeRefundByProvider(id), null)
+  assert.equal(api.requestRefund(id).status, 'Refund Pending')
+  assert.equal(api.markFailed(id), null)
+  assert.equal(api.completeRefundByProvider(id).status, 'Refunded')
+  assert.equal(api.requestRefund(id), null)
+  assert.equal(api.markFailed(id), null)
+})

@@ -71,6 +71,12 @@ const updatePayment = (
   transactionReference: string,
   status: PaymentStatus,
 ): DemoPayment | null => {
+  const current = readPayments().find(payment => payment.transactionReference === transactionReference)
+  if (!current) return null
+  const allowed = (status === 'Refund Pending' && current.status === 'Paid') ||
+    (status === 'Refunded' && current.status === 'Refund Pending') ||
+    (status === 'Failed' && current.status === 'Paid')
+  if (!allowed) return null
   const updated = readPayments().map((payment) =>
     payment.transactionReference === transactionReference
       ? { ...payment, status, updatedAt: new Date().toISOString() }
