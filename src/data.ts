@@ -1,4 +1,4 @@
-import type { Companion } from './types'
+import type { Companion, CustomerCompanion } from './types'
 
 export const categories = [
   {
@@ -34,7 +34,8 @@ export const companions: Companion[] = [
     availabilityDates: ['2026-12-23', '2026-12-24', '2026-12-26'],
     interests: ['Books', 'Coffee', 'Local stories'],
     bio: 'A thoughtful listener who enjoys quiet cafés and unhurried conversation.',
-    accent: 'from-[#A16F94] to-[#494F78]',
+    accent: '#A16F94',
+    pricePerHour: 2400,
   },
   {
     id: 2,
@@ -46,7 +47,8 @@ export const companions: Companion[] = [
     availabilityDates: ['2026-12-23', '2026-12-25', '2026-12-27'],
     interests: ['Cinema', 'Food', 'Live music'],
     bio: 'An easygoing movie fan who loves discovering independent films.',
-    accent: 'from-[#494F78] to-[#30232D]',
+    accent: '#494F78',
+    pricePerHour: 2800,
   },
   {
     id: 3,
@@ -58,6 +60,64 @@ export const companions: Companion[] = [
     availabilityDates: ['2026-12-24', '2026-12-26', '2026-12-28'],
     interests: ['Design', 'Markets', 'Street food'],
     bio: 'A curious explorer for lively markets, thoughtful finds and good snacks.',
-    accent: 'from-[#E6B16C] to-[#A16F94]',
+    accent: '#C58262',
+    pricePerHour: 2600,
+  },
+]
+
+export const customerCompanions: CustomerCompanion[] = [
+  {
+    id: 101,
+    name: 'Karan',
+    initials: 'K',
+    age: 29,
+    gender: 'male',
+    city: 'Chennai',
+    activity: 'Coffee & conversation',
+    duration: '2 hours',
+    availabilityDates: ['2026-12-24', '2026-12-26', '2026-12-28'],
+    interests: ['Books', 'Coffee', 'Local history'],
+    bio: 'A calm conversationalist who enjoys thoughtful cafés, neighbourhood stories and an unhurried afternoon.',
+    accent: '#A16F94',
+    pricePerHour: 2400,
+    photo: '/images/companions/karan.svg',
+    availableActivities: ['Coffee & conversation', 'Walk & city exploring', 'Museums & galleries'],
+    timeSlots: ['10:00 AM', '12:30 PM', '4:00 PM', '6:30 PM'],
+  },
+  {
+    id: 102,
+    name: 'Arjun',
+    initials: 'A',
+    age: 31,
+    gender: 'male',
+    city: 'Bengaluru',
+    activity: 'Movies',
+    duration: '3 hours',
+    availabilityDates: ['2026-12-25', '2026-12-27', '2026-12-29'],
+    interests: ['Cinema', 'Food', 'Live music'],
+    bio: 'An easygoing movie fan who likes independent films, lively conversations and discovering a new place together.',
+    accent: '#494F78',
+    pricePerHour: 2800,
+    photo: '/images/companions/arjun.svg',
+    availableActivities: ['Movies', 'Coffee & conversation', 'Shopping & errands'],
+    timeSlots: ['11:00 AM', '3:00 PM', '7:30 PM'],
+  },
+  {
+    id: 103,
+    name: 'Ravi',
+    initials: 'R',
+    age: 34,
+    gender: 'male',
+    city: 'Mumbai',
+    activity: 'Shopping',
+    duration: '2 hours',
+    availabilityDates: ['2026-12-24', '2026-12-26', '2026-12-30'],
+    interests: ['Design', 'Markets', 'Street food'],
+    bio: 'A curious city explorer for markets, thoughtful finds, street food and relaxed plans with clear boundaries.',
+    accent: '#C58262',
+    pricePerHour: 2600,
+    photo: '/images/companions/ravi.svg',
+    availableActivities: ['Shopping & errands', 'Walk & city exploring', 'Museums & galleries'],
+    timeSlots: ['9:30 AM', '1:00 PM', '5:30 PM'],
   },
 ]
