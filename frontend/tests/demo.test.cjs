@@ -131,3 +131,13 @@ test('public venue safety preference cannot be turned off', () => {
   assert.equal(getDemoSettingsSnapshot().sharePublicVenueOnly, true)
   assert.equal(JSON.parse(storage.get('timemate-demo-settings')).sharePublicVenueOnly, true)
 })
+
+test('profile and settings recover from structurally invalid saved data', () => {
+  storage.set('timemate-demo-profile', '{"interests":null}')
+  storage.set('timemate-demo-settings', '{"profileVisibility":"unknown"}')
+  const api = load('profileApi')
+  assert.equal(api.getDemoProfileSnapshot().fullName, 'Aditi Rao')
+  assert.ok(Array.isArray(api.getDemoProfileSnapshot().interests))
+  assert.equal(api.getDemoSettingsSnapshot().profileVisibility, 'Visible')
+  assert.equal(api.getDemoSettingsSnapshot().sharePublicVenueOnly, true)
+})

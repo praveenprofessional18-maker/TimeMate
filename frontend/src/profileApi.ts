@@ -26,11 +26,29 @@ let settingsCache: CustomerSettings | null = null
 const profileListeners = new Set<() => void>()
 const settingsListeners = new Set<() => void>()
 
-const readJson = <T>(key: string, fallback: T): T => {
+const isRecord = (value: unknown): value is Record<string, unknown> =>
+  value !== null && typeof value === 'object' && !Array.isArray(value)
+
+const isStringArray = (value: unknown): value is string[] =>
+  Array.isArray(value) && value.every(item => typeof item === 'string')
+
+const isProfile = (value: unknown): value is CustomerProfile =>
+  isRecord(value) && ['fullName', 'dateOfBirth', 'city', 'bio', 'photo'].every(
+    key => typeof value[key] === 'string',
+  ) && isStringArray(value.interests) && isStringArray(value.preferredActivities)
+
+const isSettings = (value: unknown): value is CustomerSettings =>
+  isRecord(value) && ['Visible', 'Private'].includes(String(value.profileVisibility)) &&
+    ['sharePublicVenueOnly', 'bookingNotifications', 'messageNotifications', 'marketingNotifications'].every(
+      key => typeof value[key] === 'boolean',
+    )
+
+const readJson = <T>(key: string, fallback: T, validate: (value: unknown) => value is T): T => {
   const stored = window.localStorage.getItem(key)
   if (!stored) return fallback
   try {
-    return JSON.parse(stored) as T
+    const parsed: unknown = JSON.parse(stored)
+    return validate(parsed) ? parsed : fallback
   } catch (error) {
     console.error('Unable to read safe demo settings.', error)
     return fallback
@@ -39,7 +57,7 @@ const readJson = <T>(key: string, fallback: T): T => {
 
 export const getDemoProfileSnapshot = () => {
   if (!profileCache) {
-    profileCache = readJson(profileStorageKey, defaultProfile)
+    profileCache = readJson(profileStorageKey, defaultProfile, isProfile)
   }
   return profileCache
 }
@@ -57,7 +75,7 @@ export const subscribeToDemoProfile = (listener: () => void) => {
 
 export const getDemoSettingsSnapshot = () => {
   if (!settingsCache) {
-    settingsCache = { ...readJson(settingsStorageKey, defaultSettings), sharePublicVenueOnly: true }
+    settingsCache = { ...readJson(settingsStorageKey, defaultSettings, isSettings), sharePublicVenueOnly: true }
   }
   return settingsCache
 }
