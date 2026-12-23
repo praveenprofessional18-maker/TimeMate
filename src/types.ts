@@ -18,4 +18,13 @@ export type Companion = {
   interests: string[]
   bio: string
   accent: string
+  pricePerHour: number
+}
+
+export type CustomerCompanion = Companion & {
+  age: number
+  gender: 'male'
+  photo: string
+  availableActivities: string[]
+  timeSlots: string[]
 }
