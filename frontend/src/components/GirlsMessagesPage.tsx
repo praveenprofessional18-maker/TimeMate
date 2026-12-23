@@ -100,7 +100,10 @@ export function GirlsMessagesPage({ bookingReference }: GirlsMessagesPageProps) 
       return
     }
     if (!selectedBooking) return
-    demoChatApi.requestVenueChange(selectedBooking.referenceId, requestedChange)
+    if (!demoChatApi.requestVenueChange(selectedBooking.referenceId, requestedChange)) {
+      setChangeError('Venue change unavailable. Enter up to 200 characters for a public place.')
+      return
+    }
     setChangeRequest('')
     setChangeOpen(false)
     setChangeError('')

@@ -151,7 +151,9 @@ export const demoChatApi: ChatApi = {
     const proposal = store.venueProposals.find(
       (item) => item.bookingReference === bookingReference,
     )
-    if (!proposal) return null
+    if (!proposal || proposal.status !== 'Proposed' ||
+        store.blocked.includes(bookingReference) ||
+        !demoBookingApi.list().some(item => item.referenceId === bookingReference && item.status === 'Accepted')) return null
     const updated = {
       ...proposal,
       status: 'Accepted' as const,
@@ -170,11 +172,14 @@ export const demoChatApi: ChatApi = {
     const proposal = store.venueProposals.find(
       (item) => item.bookingReference === bookingReference,
     )
-    if (!proposal) return null
+    const cleaned = requestedChange.trim()
+    if (!proposal || proposal.status !== 'Proposed' || !cleaned || cleaned.length > 200 ||
+        store.blocked.includes(bookingReference) ||
+        !demoBookingApi.list().some(item => item.referenceId === bookingReference && item.status === 'Accepted')) return null
     const updated = {
       ...proposal,
       status: 'Change requested' as const,
-      requestedChange,
+      requestedChange: cleaned,
     }
     saveStore({
       ...store,
