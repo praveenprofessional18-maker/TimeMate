@@ -1,0 +1,163 @@
+from datetime import date, datetime
+from enum import Enum
+from typing import Literal
+from uuid import UUID
+
+from pydantic import BaseModel, ConfigDict, Field
+
+
+class UserRole(str, Enum):
+    customer = "customer"
+    companion = "companion"
+
+
+class AvailabilityStatus(str, Enum):
+    available = "available"
+    booked = "booked"
+    blocked = "blocked"
+
+
+class BookingStatus(str, Enum):
+    pending = "pending"
+    accepted = "accepted"
+    declined = "declined"
+    cancelled = "cancelled"
+    completed = "completed"
+
+
+class PaymentStatus(str, Enum):
+    unpaid = "unpaid"
+    paid = "paid"
+    failed = "failed"
+    refund_pending = "refund_pending"
+    refunded = "refunded"
+
+
+class MessageSender(str, Enum):
+    customer = "customer"
+    companion = "companion"
+    system = "system"
+
+
+class ReportStatus(str, Enum):
+    submitted = "submitted"
+    under_review = "under_review"
+    closed = "closed"
+
+
+class ApiContract(BaseModel):
+    model_config = ConfigDict(from_attributes=True)
+
+
+class HealthResponse(ApiContract):
+    status: Literal["ok"] = "ok"
+    database: Literal["ok"] = "ok"
+    environment: str
+
+
+class UserResponse(ApiContract):
+    id: UUID
+    email: str
+    role: UserRole
+    is_active: bool
+    created_at: datetime
+
+
+class CustomerProfileResponse(ApiContract):
+    id: UUID
+    user_id: UUID
+    full_name: str
+    date_of_birth: date
+    city: str
+    bio: str
+    interests: list[str]
+
+
+class CompanionProfileResponse(ApiContract):
+    id: UUID
+    user_id: UUID
+    display_name: str
+    date_of_birth: date
+    city: str
+    gender: str
+    bio: str
+    hourly_rate_paise: int = Field(ge=0)
+    interests: list[str]
+    available_activities: list[str]
+    public_profile: bool
+
+
+class AvailabilityResponse(ApiContract):
+    id: UUID
+    companion_profile_id: UUID
+    starts_at: datetime
+    ends_at: datetime
+    status: AvailabilityStatus
+
+
+class BookingResponse(ApiContract):
+    id: UUID
+    reference_id: str
+    customer_profile_id: UUID
+    companion_profile_id: UUID
+    activity: str
+    starts_at: datetime
+    duration_minutes: int = Field(gt=0)
+    amount_paise: int = Field(ge=0)
+    platform_fee_paise: int = Field(ge=0)
+    status: BookingStatus
+    public_venue_name: str | None
+    public_venue_area: str | None
+    public_venue_agreed: bool
+
+
+class PaymentResponse(ApiContract):
+    id: UUID
+    booking_id: UUID
+    transaction_reference: str
+    status: PaymentStatus
+    booking_amount_paise: int = Field(ge=0)
+    platform_fee_paise: int = Field(ge=0)
+    total_paise: int = Field(ge=0)
+
+
+class MessageResponse(ApiContract):
+    id: UUID
+    booking_id: UUID
+    sender_user_id: UUID
+    sender_role: MessageSender
+    content: str
+    sent_at: datetime
+    read_at: datetime | None
+
+
+class ReviewResponse(ApiContract):
+    id: UUID
+    booking_id: UUID
+    customer_profile_id: UUID
+    companion_profile_id: UUID
+    rating: int = Field(ge=1, le=5)
+    feedback: str
+    created_at: datetime
+
+
+class ReportResponse(ApiContract):
+    id: UUID
+    reporter_user_id: UUID
+    reported_user_id: UUID
+    booking_id: UUID | None
+    reason: str
+    details: str
+    status: ReportStatus
+    created_at: datetime
+
+
+class ContractCatalogResponse(ApiContract):
+    customer_profile: CustomerProfileResponse | None = None
+    companion_profile: CompanionProfileResponse | None = None
+    availability: AvailabilityResponse | None = None
+    booking: BookingResponse | None = None
+    payment: PaymentResponse | None = None
+    message: MessageResponse | None = None
+    review: ReviewResponse | None = None
+    report: ReportResponse | None = None
