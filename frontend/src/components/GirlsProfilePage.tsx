@@ -1,4 +1,4 @@
-import { localDateKey } from '../calendar'
+import { localDateKey, calculateAge, isAtLeastEighteen } from '../calendar'
 import { useEffect, useState, useSyncExternalStore } from 'react'
 import {
   getDemoProfileSnapshot,
@@ -15,19 +15,6 @@ const activityOptions = [
   'Walk & city exploring',
 ]
 
-const calculateAge = (dateOfBirth: string) => {
-  const birthDate = new Date(`${dateOfBirth}T00:00:00`)
-  const today = new Date()
-  let age = today.getFullYear() - birthDate.getFullYear()
-  if (
-    today.getMonth() < birthDate.getMonth() ||
-    (today.getMonth() === birthDate.getMonth() &&
-      today.getDate() < birthDate.getDate())
-  ) {
-    age -= 1
-  }
-  return age
-}
 
 export function GirlsProfilePage() {
   const profile = useSyncExternalStore(
@@ -60,7 +47,7 @@ export function GirlsProfilePage() {
     const nextErrors: Record<string, string> = {}
     if (!draft.fullName.trim()) nextErrors.fullName = 'Enter your full name.'
     if (!draft.dateOfBirth) nextErrors.dateOfBirth = 'Enter your date of birth.'
-    if (draft.dateOfBirth && calculateAge(draft.dateOfBirth) < 18) {
+    if (draft.dateOfBirth && !isAtLeastEighteen(draft.dateOfBirth)) {
       nextErrors.dateOfBirth = 'Profile age must be 18 or older.'
     }
     if (!draft.city.trim()) nextErrors.city = 'Enter your city.'
