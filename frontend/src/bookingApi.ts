@@ -1,3 +1,4 @@
+import { localDateKey } from './calendar'
 import type {
   BookingStatus,
   CreateDemoBookingInput,
@@ -17,7 +18,7 @@ const seedBookings = (): DemoBooking[] => {
   const futureDate = (days: number) => {
     const date = new Date()
     date.setDate(date.getDate() + days)
-    return date.toISOString().slice(0, 10)
+    return localDateKey(date)
   }
 
   return [

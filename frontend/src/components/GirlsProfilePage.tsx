@@ -1,3 +1,4 @@
+import { localDateKey } from '../calendar'
 import { useEffect, useState, useSyncExternalStore } from 'react'
 import {
   getDemoProfileSnapshot,
@@ -154,7 +155,7 @@ export function GirlsProfilePage() {
                     <input
                       type="date"
                       value={draft.dateOfBirth}
-                      max={new Date().toISOString().slice(0, 10)}
+                      max={localDateKey()}
                       onChange={(event) =>
                         setDraft((current) => ({
                           ...current,

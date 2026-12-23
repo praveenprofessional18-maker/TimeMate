@@ -1,3 +1,4 @@
+import { localDateKey } from '../calendar'
 import { useMemo, useState, useSyncExternalStore } from 'react'
 import {
   demoBookingApi,
@@ -23,7 +24,7 @@ const formatDate = (date: string) =>
   })
 
 const isUpcoming = (booking: DemoBooking) =>
-  booking.date >= new Date().toISOString().slice(0, 10) &&
+  booking.date >= localDateKey() &&
   (booking.status === 'Pending' || booking.status === 'Accepted')
 
 export function GirlsBookingsPage() {

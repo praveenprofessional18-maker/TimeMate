@@ -1,3 +1,4 @@
+import { localDateKey } from '../calendar'
 import { Search } from 'lucide-react'
 import { useEffect, useState } from 'react'
 import type { SearchFilters } from '../types'
@@ -34,7 +35,7 @@ export function SearchBar({ initialActivity = '', onSearch }: SearchBarProps) {
     }
   }, [initialActivity])
 
-  const today = new Date().toISOString().slice(0, 10)
+  const today = localDateKey()
 
   const update = (key: keyof SearchFilters, value: string) => {
     setFilters((current) => ({ ...current, [key]: value }))

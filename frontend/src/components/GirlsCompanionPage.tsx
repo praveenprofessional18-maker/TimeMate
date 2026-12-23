@@ -1,3 +1,4 @@
+import { localDateKey } from '../calendar'
 import { useMemo, useState } from 'react'
 import { demoBookingApi } from '../bookingApi'
 import { customerCompanions } from '../data'
@@ -153,7 +154,7 @@ export function GirlsCompanionPage({ companionId }: GirlsCompanionPageProps) {
                   <span className="text-sm font-semibold">Date</span>
                   <input
                     type="date"
-                    min={new Date().toISOString().slice(0, 10)}
+                    min={localDateKey()}
                     value={date}
                     onChange={(event) => {
                       setDate(event.target.value)
