@@ -1,4 +1,4 @@
-import { localDateKey } from '../calendar'
+import { localDateKey, isAtLeastEighteen } from '../calendar'
 import { useState } from 'react'
 
 type GirlsAuthPageProps = {
@@ -10,19 +10,6 @@ type FieldErrors = Partial<Record<string, string>>
 const inputClass =
   'mt-2 h-12 w-full border-b border-ink/25 bg-transparent px-0 text-base text-ink outline-none transition focus:border-plum'
 
-const isAtLeastEighteen = (dateOfBirth: string) => {
-  const birthDate = new Date(`${dateOfBirth}T00:00:00`)
-  if (Number.isNaN(birthDate.getTime())) return false
-
-  const today = new Date()
-  const eighteenthBirthday = new Date(
-    birthDate.getFullYear() + 18,
-    birthDate.getMonth(),
-    birthDate.getDate(),
-  )
-
-  return eighteenthBirthday <= today
-}
 
 export function GirlsAuthPage({ mode }: GirlsAuthPageProps) {
   const [submitted, setSubmitted] = useState(false)

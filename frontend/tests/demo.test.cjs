@@ -114,3 +114,13 @@ test('calendar keys use local calendar fields instead of UTC conversion', () => 
   date.toISOString = () => { throw new Error('UTC conversion must not be used') }
   assert.equal(localDateKey(date), '2026-12-23')
 })
+
+test('age validation rejects malformed and impossible dates and checks the birthday boundary', () => {
+  const { isAtLeastEighteen, calculateAge } = load('calendar')
+  const today = new Date(2026, 11, 23)
+  assert.equal(isAtLeastEighteen('2008-12-23', today), true)
+  assert.equal(isAtLeastEighteen('2008-12-24', today), false)
+  assert.equal(isAtLeastEighteen('2000-02-30', today), false)
+  assert.equal(isAtLeastEighteen('2030-01-01', today), false)
+  assert.ok(Number.isNaN(calculateAge('invalid', today)))
+})
