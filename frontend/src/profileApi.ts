@@ -57,14 +57,14 @@ export const subscribeToDemoProfile = (listener: () => void) => {
 
 export const getDemoSettingsSnapshot = () => {
   if (!settingsCache) {
-    settingsCache = readJson(settingsStorageKey, defaultSettings)
+    settingsCache = { ...readJson(settingsStorageKey, defaultSettings), sharePublicVenueOnly: true }
   }
   return settingsCache
 }
 
 export const saveDemoSettings = (settings: CustomerSettings) => {
-  settingsCache = settings
-  window.localStorage.setItem(settingsStorageKey, JSON.stringify(settings))
+  settingsCache = { ...settings, sharePublicVenueOnly: true }
+  window.localStorage.setItem(settingsStorageKey, JSON.stringify(settingsCache))
   settingsListeners.forEach((listener) => listener())
 }
 

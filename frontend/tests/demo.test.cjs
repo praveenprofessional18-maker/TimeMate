@@ -124,3 +124,10 @@ test('age validation rejects malformed and impossible dates and checks the birth
   assert.equal(isAtLeastEighteen('2030-01-01', today), false)
   assert.ok(Number.isNaN(calculateAge('invalid', today)))
 })
+
+test('public venue safety preference cannot be turned off', () => {
+  const { getDemoSettingsSnapshot, saveDemoSettings } = load('profileApi')
+  saveDemoSettings({ ...getDemoSettingsSnapshot(), sharePublicVenueOnly: false })
+  assert.equal(getDemoSettingsSnapshot().sharePublicVenueOnly, true)
+  assert.equal(JSON.parse(storage.get('timemate-demo-settings')).sharePublicVenueOnly, true)
+})
