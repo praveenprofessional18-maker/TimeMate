@@ -1,3 +1,4 @@
+import { localDateKey } from '../calendar'
 import { useState } from 'react'
 
 type GirlsAuthPageProps = {
@@ -180,7 +181,7 @@ export function GirlsAuthPage({ mode }: GirlsAuthPageProps) {
                           name="dateOfBirth"
                           type="date"
                           autoComplete="bday"
-                          max={new Date().toISOString().slice(0, 10)}
+                          max={localDateKey()}
                           aria-invalid={Boolean(errors.dateOfBirth)}
                           aria-describedby={
                             errors.dateOfBirth ? 'date-of-birth-error' : undefined

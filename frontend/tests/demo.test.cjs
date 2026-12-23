@@ -107,3 +107,10 @@ test('receipt reflects the current transaction and all actual demo amounts', () 
   assert.match(receipt, /Refunded/)
   assert.match(receipt, /no real payment/)
 })
+
+test('calendar keys use local calendar fields instead of UTC conversion', () => {
+  const { localDateKey } = load('calendar')
+  const date = new Date(2026, 11, 23, 0, 1)
+  date.toISOString = () => { throw new Error('UTC conversion must not be used') }
+  assert.equal(localDateKey(date), '2026-12-23')
+})
