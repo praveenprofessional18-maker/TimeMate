@@ -75,3 +75,15 @@ test('chat sends only nonblank bounded messages for accepted unblocked bookings'
   api.blockConversation('TM-DEMO-2401', 'Karan')
   assert.equal(api.sendCustomerMessage('TM-DEMO-2401', 'hello'), null)
 })
+
+test('venue proposals cannot be accepted after a change request', () => {
+  const { demoChatApi: api } = load('chatApi')
+  assert.equal(api.requestVenueChange('TM-DEMO-2401', ' '), null)
+  assert.equal(api.requestVenueChange('TM-DEMO-2401', ' Public library ').requestedChange, 'Public library')
+  assert.equal(api.acceptVenueProposal('TM-DEMO-2401'), null)
+})
+test('blocked conversations cannot accept a venue', () => {
+  const { demoChatApi: api } = load('chatApi')
+  api.blockConversation('TM-DEMO-2401', 'Karan')
+  assert.equal(api.acceptVenueProposal('TM-DEMO-2401'), null)
+})
