@@ -174,15 +174,13 @@ export function GirlsSettingsPage() {
               <span>
                 <span className="block text-sm font-semibold">Public venues only</span>
                 <span className="mt-1 block text-sm text-ink/65">
-                  Keep meeting proposals limited to public places.
+                  Public meeting places are required for every TimeMate demo booking.
                 </span>
               </span>
               <input
                 type="checkbox"
-                checked={settings.sharePublicVenueOnly}
-                onChange={(event) =>
-                  updateSetting('sharePublicVenueOnly', event.target.checked)
-                }
+                checked
+                disabled
                 className="size-5 accent-plum"
               />
             </label>
