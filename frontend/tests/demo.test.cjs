@@ -1,0 +1,45 @@
+const { test, beforeEach } = require('node:test')
+const assert = require('node:assert/strict')
+const path = require('node:path')
+const fs = require('node:fs')
+const ts = require('typescript')
+
+const src = path.resolve(__dirname, '../src')
+const originalLoader = require.extensions['.ts']
+require.extensions['.ts'] = (module, filename) => {
+  if (!filename.startsWith(src + path.sep)) throw new Error('Unexpected TypeScript file')
+  const source = fs.readFileSync(filename, 'utf8')
+  module._compile(ts.transpileModule(source, {
+    compilerOptions: { module: ts.ModuleKind.CommonJS, target: ts.ScriptTarget.ES2022 },
+  }).outputText, filename)
+}
+process.on('exit', () => {
+  if (originalLoader) require.extensions['.ts'] = originalLoader
+  else delete require.extensions['.ts']
+})
+
+let storage
+beforeEach(() => {
+  storage = new Map()
+  global.window = { localStorage: {
+    getItem: key => storage.get(key) ?? null,
+    setItem: (key, value) => storage.set(key, String(value)),
+    removeItem: key => storage.delete(key),
+  } }
+  for (const key of Object.keys(require.cache)) {
+    if (key.startsWith(src + path.sep)) delete require.cache[key]
+  }
+})
+
+const load = name => require(path.join(src, name + '.ts'))
+test('demo bookings initialize and can be reloaded from storage', () => {
+  const { demoBookingApi } = load('bookingApi')
+  const bookings = demoBookingApi.list()
+  assert.ok(bookings.some(item => item.status === 'Accepted'))
+  assert.deepEqual(JSON.parse(storage.get('timemate-demo-bookings')), bookings)
+})
+test('demo profile is separate from account credentials', () => {
+  const { getDemoProfileSnapshot, saveDemoProfile } = load('profileApi')
+  saveDemoProfile(getDemoProfileSnapshot())
+  assert.equal(Object.hasOwn(JSON.parse(storage.get('timemate-demo-profile')), 'password'), false)
+})
