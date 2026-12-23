@@ -90,6 +90,7 @@ test('blocked conversations cannot accept a venue', () => {
 
 test('refund state cannot skip steps or return to a failed payment', () => {
   const { demoPaymentApi: api } = load('paymentApi')
+  load('chatApi').demoChatApi.acceptVenueProposal('TM-DEMO-2401')
   const { transactionReference: id } = api.create({ bookingReference: 'TM-DEMO-2401', bookingAmountPaise: 480000, platformFeePaise: 48000, totalPaise: 528000 })
   assert.equal(api.completeRefundByProvider(id), null)
   assert.equal(api.requestRefund(id).status, 'Refund Pending')
@@ -140,4 +141,15 @@ test('profile and settings recover from structurally invalid saved data', () => 
   assert.ok(Array.isArray(api.getDemoProfileSnapshot().interests))
   assert.equal(api.getDemoSettingsSnapshot().profileVisibility, 'Visible')
   assert.equal(api.getDemoSettingsSnapshot().sharePublicVenueOnly, true)
+})
+
+test('payment creation requires accepted booking and venue with correct integer totals', () => {
+  const { demoPaymentApi: api } = load('paymentApi')
+  const input = { bookingReference: 'TM-DEMO-2401', bookingAmountPaise: 480000, platformFeePaise: 48000, totalPaise: 528000 }
+  assert.equal(api.create(input), null)
+  load('chatApi').demoChatApi.acceptVenueProposal(input.bookingReference)
+  assert.equal(api.create({ ...input, totalPaise: 1 }), null)
+  assert.equal(api.create({ ...input, bookingReference: 'TM-DEMO-2402' }), null)
+  assert.equal(api.create(input).status, 'Paid')
+  assert.equal(api.create(input).transactionReference, 'PAY-DEMO-TM-DEMO-2401')
 })
