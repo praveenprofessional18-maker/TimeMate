@@ -9,6 +9,9 @@ type FieldErrors = Partial<Record<string, string>>
 const inputClass =
   'mt-2 h-12 w-full border-b border-ink/25 bg-transparent px-0 text-base text-ink outline-none transition focus:border-plum'
 
+const isValidEmail = (email: string) =>
+  /^[^\s@]+@[^\s@]+\.[^\s@]+$/.test(email)
+
 const isAtLeastEighteen = (dateOfBirth: string) => {
   const birthDate = new Date(`${dateOfBirth}T00:00:00`)
   if (Number.isNaN(birthDate.getTime())) return false
@@ -37,7 +40,7 @@ export function GirlsAuthPage({ mode }: GirlsAuthPageProps) {
     const email = String(form.get('email') ?? '').trim()
     const password = String(form.get('password') ?? '')
 
-    if (!email || !email.includes('@')) {
+    if (!email || !isValidEmail(email)) {
       nextErrors.email = 'Enter a valid email address.'
     }
     if (password.length < 8) {
