@@ -61,7 +61,7 @@ export function GirlsCompanionPage({ companionId }: GirlsCompanionPageProps) {
         amount: totalPrice,
       })
       if (!created) {
-        setErrors({ date: 'Check the date, activity, time slot and duration.' })
+        setErrors({ date: 'Check the date, activity and duration, or choose a different time slot. An active request may already exist.' })
         return
       }
       setRequestSent(true)

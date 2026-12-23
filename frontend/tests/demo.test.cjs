@@ -166,3 +166,14 @@ test('booking creation validates companion, slot, duration, date and amount', ()
   assert.equal(created.status, 'Pending')
   assert.equal(created.companionName, 'Karan')
 })
+
+test('duplicate active booking requests are rejected but cancelled slots can be requested again', () => {
+  const { demoBookingApi: api } = load('bookingApi')
+  const { localDateKey } = load('calendar')
+  const input = { companionId: 101, companionName: 'Karan', companionCity: 'Chennai', activity: 'Coffee & conversation', date: localDateKey(new Date(Date.now() + 86400000)), startTime: '4:00 PM', duration: 2, amount: 4800 }
+  const first = api.create(input)
+  assert.ok(first)
+  assert.equal(api.create(input), null)
+  api.cancel(first.referenceId)
+  assert.ok(api.create(input))
+})
