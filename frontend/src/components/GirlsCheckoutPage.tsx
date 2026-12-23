@@ -71,10 +71,10 @@ export function GirlsCheckoutPage({ bookingId }: GirlsCheckoutPageProps) {
       return
     }
     setConfirmationError('')
-    demoPaymentApi.create({
+    if (!demoPaymentApi.create({
       bookingReference: booking.referenceId,
       ...breakdown,
-    })
+    })) setConfirmationError('This demo booking is no longer eligible for payment.')
   }
 
   const simulateFailure = () => {
@@ -89,16 +89,24 @@ export function GirlsCheckoutPage({ bookingId }: GirlsCheckoutPageProps) {
       bookingReference: booking.referenceId,
       ...breakdown,
     })
+    if (!created) {
+      setConfirmationError('This demo booking is no longer eligible for payment.')
+      return
+    }
     demoPaymentApi.markFailed(created.transactionReference)
     setFailedAttempt(true)
   }
 
   const retryPayment = () => {
     if (!booking || !breakdown) return
-    demoPaymentApi.create({
+    if (!demoPaymentApi.create({
       bookingReference: booking.referenceId,
       ...breakdown,
-    })
+    })) {
+      setConfirmationError('This demo booking is no longer eligible for payment.')
+      return
+    }
+    setConfirmationError('')
     setFailedAttempt(false)
   }
 
@@ -360,6 +368,9 @@ export function GirlsCheckoutPage({ bookingId }: GirlsCheckoutPageProps) {
                   </div>
                 )}
 
+                {payment.status === 'Failed' && confirmationError && (
+                  <p role="alert" className="mt-3 text-sm text-[#9A3F35]">{confirmationError}</p>
+                )}
                 {payment.status === 'Failed' && (
                   <button
                     type="button"

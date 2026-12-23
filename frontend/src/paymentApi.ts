@@ -1,3 +1,5 @@
+import { demoBookingApi } from './bookingApi'
+import { demoChatApi } from './chatApi'
 import type {
   CreateDemoPaymentInput,
   DemoPayment,
@@ -7,7 +9,7 @@ import type {
 export type PaymentApi = {
   list: () => DemoPayment[]
   getByBooking: (bookingReference: string) => DemoPayment | null
-  create: (input: CreateDemoPaymentInput) => DemoPayment
+  create: (input: CreateDemoPaymentInput) => DemoPayment | null
   markFailed: (transactionReference: string) => DemoPayment | null
   requestRefund: (transactionReference: string) => DemoPayment | null
   completeRefundByProvider: (
@@ -97,6 +99,15 @@ export const demoPaymentApi: PaymentApi = {
       (payment) => payment.bookingReference === bookingReference,
     ) ?? null,
   create: (input) => {
+    const booking = demoBookingApi.list().find(item => item.referenceId === input.bookingReference)
+    const venue = demoChatApi.getVenueProposal(input.bookingReference)
+    if (booking?.status !== 'Accepted' || venue?.status !== 'Accepted' ||
+        demoChatApi.listBlockedConversations().some(item => item.referenceId === input.bookingReference)) return null
+    const { bookingAmountPaise, platformFeePaise, totalPaise } = input
+    if (![bookingAmountPaise, platformFeePaise, totalPaise].every(Number.isSafeInteger) ||
+        bookingAmountPaise <= 0 || bookingAmountPaise !== booking.amount * 100 ||
+        platformFeePaise !== Math.floor(bookingAmountPaise / 10) ||
+        totalPaise !== bookingAmountPaise + platformFeePaise) return null
     const existing = readPayments().find(
       (payment) => payment.bookingReference === input.bookingReference,
     )
