@@ -69,7 +69,7 @@ export function Navbar({ onLogin, onRegister }: NavbarProps) {
           aria-expanded={open}
           aria-controls="mobile-navigation"
           onClick={() => setOpen((value) => !value)}
-          className="grid size-10 place-items-center rounded-full border border-white/20 text-cream md:hidden"
+          className="relative z-10 grid size-10 place-items-center rounded-full border border-white/20 text-cream pointer-events-auto md:hidden"
         >
           {open ? <X size={20} /> : <Menu size={20} />}
         </button>

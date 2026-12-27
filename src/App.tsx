@@ -1,17 +1,5 @@
 import { motion, MotionConfig, useReducedMotion } from 'framer-motion'
-import {
-  ArrowRight,
-  BadgeCheck,
-  Coffee,
-  HeartHandshake,
-  Landmark,
-  MapPinned,
-  ShieldCheck,
-  ShoppingBag,
-  Sparkles,
-  Ticket,
-  UsersRound,
-} from 'lucide-react'
+import { ArrowRight, UsersRound } from 'lucide-react'
 import { useMemo, useState } from 'react'
 import { CompanionCard } from './components/CompanionCard'
 import { Navbar } from './components/Navbar'
@@ -20,8 +8,6 @@ import { RegistrationDialog } from './components/RegistrationDialog'
 import { SearchBar } from './components/SearchBar'
 import { categories, companions } from './data'
 import type { Companion, Role, SearchFilters } from './types'
-
-const categoryIcons = [Coffee, Ticket, ShoppingBag, Landmark]
 
 const steps = [
   {
@@ -83,7 +69,9 @@ function App() {
     <MotionConfig reducedMotion="user">
       <div id="top" className="overflow-x-hidden bg-cream text-ink">
         <Navbar
-          onLogin={() => setDialogMode('login')}
+          onLogin={() => {
+            window.location.href = '/girls/login'
+          }}
           onRegister={() => openRegistration('customer')}
         />
 
@@ -101,8 +89,7 @@ function App() {
                 transition={{ duration: reduceMotion ? 0 : 0.7 }}
                 className="max-w-2xl"
               >
-                <p className="mb-4 flex items-center gap-2 text-xs font-bold uppercase tracking-[0.22em] text-gold">
-                  <Sparkles aria-hidden="true" size={15} />
+                <p className="mb-4 text-xs font-bold uppercase tracking-[0.22em] text-gold">
                   Adult-only · Non-sexual companionship
                 </p>
                 <h1
@@ -117,7 +104,9 @@ function App() {
                 <div className="mt-7 flex flex-col gap-3 sm:flex-row">
                   <button
                     type="button"
-                    onClick={() => scrollToSearch()}
+                    onClick={() => {
+                      window.location.href = '/girls/register'
+                    }}
                     className="inline-flex items-center justify-center gap-2 rounded-full bg-[linear-gradient(110deg,#F4D79A_0%,#E6B16C_48%,#BC7648_100%)] px-6 py-3.5 font-semibold text-ink shadow-xl shadow-gold/20 transition hover:brightness-110 focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-cream"
                   >
                     Explore companions
@@ -151,36 +140,47 @@ function App() {
 
           <section id="explore" className="scroll-mt-20 bg-cream px-5 py-20 sm:px-8 lg:px-12 lg:py-28">
             <div className="mx-auto max-w-[90rem]">
-              <motion.div {...reveal} className="max-w-2xl">
-                <p className="text-xs font-bold uppercase tracking-[0.22em] text-plum">
-                  Make an ordinary day memorable
-                </p>
-                <h2 className="mt-3 font-serif text-4xl leading-tight text-ink sm:text-5xl">
-                  Find the right kind of company.
-                </h2>
-              </motion.div>
+              <div className="grid gap-8 border-b border-ink/20 pb-10 lg:grid-cols-[0.85fr_1.15fr] lg:items-end">
+                <motion.div {...reveal}>
+                  <p className="text-xs font-bold uppercase tracking-[0.22em] text-plum">
+                    Plan a day worth remembering
+                  </p>
+                  <h2 className="mt-3 max-w-xl font-serif text-4xl leading-tight text-ink sm:text-5xl">
+                    Choose the kind of time you want to share.
+                  </h2>
+                </motion.div>
+                <motion.p {...reveal} className="max-w-xl text-base leading-7 text-ink/65 lg:justify-self-end">
+                  A good companion changes the texture of an ordinary plan. Start
+                  with the activity that feels right, then refine it in the search.
+                </motion.p>
+              </div>
 
-              <div className="mt-10 grid gap-4 sm:grid-cols-2 lg:grid-cols-4">
-                {categories.map((category, index) => {
-                  const Icon = categoryIcons[index]
-                  return (
-                    <motion.button
-                      key={category.title}
-                      type="button"
-                      {...reveal}
-                      onClick={() => scrollToSearch(category.activity)}
-                      className="group rounded-[1.75rem] border border-ink/10 bg-white p-6 text-left shadow-lg shadow-ink/5 transition hover:-translate-y-1 hover:border-plum/30 hover:shadow-xl focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-plum"
-                    >
-                      <span className="grid size-12 place-items-center rounded-2xl bg-twilight/10 text-twilight transition group-hover:bg-twilight group-hover:text-cream">
-                        <Icon aria-hidden="true" size={22} />
+              <div className="border-b border-ink/20">
+                {categories.map((category, index) => (
+                  <motion.button
+                    key={category.title}
+                    type="button"
+                    {...reveal}
+                    onClick={() => scrollToSearch(category.activity)}
+                    className="group grid w-full gap-3 border-t border-ink/20 py-6 text-left transition hover:bg-white/45 focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-plum sm:grid-cols-[4rem_1fr_auto] sm:items-center sm:gap-6 sm:px-4"
+                  >
+                    <span className="font-serif text-lg text-plum/70">
+                      {String(index + 1).padStart(2, '0')}
+                    </span>
+                    <span>
+                      <span className="block font-serif text-2xl text-ink sm:text-3xl">
+                        {category.title}
                       </span>
-                      <h3 className="mt-5 font-serif text-xl">{category.title}</h3>
-                      <p className="mt-2 text-sm leading-6 text-ink/60">
+                      <span className="mt-1 block text-sm leading-6 text-ink/60">
                         {category.description}
-                      </p>
-                    </motion.button>
-                  )
-                })}
+                      </span>
+                    </span>
+                    <span className="text-sm font-semibold text-plum transition group-hover:translate-x-1">
+                      Choose this
+                      <ArrowRight aria-hidden="true" className="ml-2 inline" size={16} />
+                    </span>
+                  </motion.button>
+                ))}
               </div>
             </div>
           </section>
@@ -218,7 +218,7 @@ function App() {
               </motion.div>
 
               {filteredCompanions.length > 0 ? (
-                <div className="mt-10 grid gap-6 md:grid-cols-2 lg:grid-cols-3">
+                <div className="mt-10 border-b border-ink/20">
                   {filteredCompanions.map((companion) => (
                     <CompanionCard
                       key={companion.id}
@@ -253,24 +253,31 @@ function App() {
 
           <section id="how-it-works" className="scroll-mt-20 bg-ink px-5 py-20 text-cream sm:px-8 lg:px-12 lg:py-28">
             <div className="mx-auto max-w-[90rem]">
-              <motion.div {...reveal} className="max-w-2xl">
-                <p className="text-xs font-bold uppercase tracking-[0.22em] text-gold">
-                  Simple by design
-                </p>
-                <h2 className="mt-3 font-serif text-4xl sm:text-5xl">
-                  Good company in three easy steps.
-                </h2>
-              </motion.div>
-              <div className="mt-12 grid gap-px overflow-hidden rounded-[2rem] border border-white/10 bg-white/10 lg:grid-cols-3">
+              <div className="grid gap-8 lg:grid-cols-[0.75fr_1.25fr] lg:items-end">
+                <motion.div {...reveal}>
+                  <p className="text-xs font-bold uppercase tracking-[0.22em] text-gold">
+                    A simple, considered process
+                  </p>
+                  <h2 className="mt-3 font-serif text-4xl sm:text-5xl">
+                    From a plan to good company.
+                  </h2>
+                </motion.div>
+                <motion.p {...reveal} className="max-w-xl text-base leading-7 text-cream/65 lg:justify-self-end">
+                  TimeMate keeps the arrangement clear from the beginning: define
+                  the moment, review a fictional profile, then agree on respectful
+                  boundaries.
+                </motion.p>
+              </div>
+              <div className="mt-14 border-t border-white/20">
                 {steps.map((step) => (
                   <motion.article
                     key={step.number}
                     {...reveal}
-                    className="bg-ink p-7 sm:p-9"
+                    className="grid gap-4 border-b border-white/20 py-8 sm:grid-cols-[5rem_1fr_1.2fr] sm:items-start sm:gap-8"
                   >
-                    <span className="font-serif text-5xl text-gold/70">{step.number}</span>
-                    <h3 className="mt-8 font-serif text-2xl">{step.title}</h3>
-                    <p className="mt-3 text-sm leading-6 text-cream/65">{step.text}</p>
+                    <span className="font-serif text-4xl text-gold/70">{step.number}</span>
+                    <h3 className="font-serif text-2xl">{step.title}</h3>
+                    <p className="text-sm leading-6 text-cream/65">{step.text}</p>
                   </motion.article>
                 ))}
               </div>
@@ -278,12 +285,9 @@ function App() {
           </section>
 
           <section id="safety" className="scroll-mt-20 px-5 py-20 sm:px-8 lg:px-12 lg:py-28">
-            <div className="mx-auto grid max-w-[90rem] gap-12 lg:grid-cols-[0.9fr_1.1fr] lg:items-center">
+            <div className="mx-auto grid max-w-[90rem] gap-12 lg:grid-cols-[0.85fr_1.15fr]">
               <motion.div {...reveal}>
-                <div className="grid size-14 place-items-center rounded-2xl bg-twilight text-cream">
-                  <ShieldCheck aria-hidden="true" size={28} />
-                </div>
-                <p className="mt-6 text-xs font-bold uppercase tracking-[0.22em] text-plum">
+                <p className="text-xs font-bold uppercase tracking-[0.22em] text-plum">
                   Safety comes first
                 </p>
                 <h2 className="mt-3 font-serif text-4xl leading-tight sm:text-5xl">
@@ -295,37 +299,35 @@ function App() {
                   consent.
                 </p>
               </motion.div>
-              <div className="grid gap-4 sm:grid-cols-2">
+              <div className="border-t border-ink/20">
                 {[
                   {
-                    icon: BadgeCheck,
                     title: 'Clear expectations',
                     text: 'Every experience is time-based, non-sexual and agreed before meeting.',
                   },
                   {
-                    icon: MapPinned,
                     title: 'Public-first plans',
                     text: 'Choose public places and share location only when you decide to.',
                   },
                   {
-                    icon: HeartHandshake,
                     title: 'Consent and respect',
                     text: 'Boundaries can change. Anyone can pause or leave an experience.',
                   },
                   {
-                    icon: ShieldCheck,
                     title: 'No hidden collection',
                     text: 'This demo does not collect personal information or verify identity.',
                   },
-                ].map((item) => (
+                ].map((item, index) => (
                   <motion.article
                     key={item.title}
                     {...reveal}
-                    className="rounded-[1.75rem] border border-ink/10 bg-white p-6 shadow-lg shadow-ink/5"
+                    className="grid gap-3 border-b border-ink/20 py-6 sm:grid-cols-[3rem_1fr_1.4fr] sm:items-start sm:gap-6"
                   >
-                    <item.icon aria-hidden="true" className="text-plum" size={24} />
-                    <h3 className="mt-4 font-serif text-xl">{item.title}</h3>
-                    <p className="mt-2 text-sm leading-6 text-ink/60">{item.text}</p>
+                    <span className="font-serif text-lg text-plum/70">
+                      {String(index + 1).padStart(2, '0')}
+                    </span>
+                    <h3 className="font-serif text-xl">{item.title}</h3>
+                    <p className="text-sm leading-6 text-ink/60">{item.text}</p>
                   </motion.article>
                 ))}
               </div>
@@ -343,7 +345,9 @@ function App() {
               <div className="flex flex-col gap-3 sm:flex-row">
                 <button
                   type="button"
-                  onClick={() => openRegistration('customer')}
+                  onClick={() => {
+                    window.location.href = '/girls/register'
+                  }}
                   className="rounded-full bg-[linear-gradient(110deg,#F4D79A_0%,#E6B16C_48%,#BC7648_100%)] px-6 py-3 font-semibold text-ink transition hover:brightness-110"
                 >
                   Join as a customer
@@ -375,7 +379,13 @@ function App() {
               <a href="#explore" className="hover:text-gold">Explore</a>
               <a href="#how-it-works" className="hover:text-gold">How it works</a>
               <a href="#safety" className="hover:text-gold">Safety</a>
-              <button type="button" onClick={() => setDialogMode('login')} className="hover:text-gold">
+              <button
+                type="button"
+                onClick={() => {
+                  window.location.href = '/girls/login'
+                }}
+                className="hover:text-gold"
+              >
                 Log in
               </button>
             </div>
