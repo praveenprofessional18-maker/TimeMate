@@ -30,6 +30,7 @@ export function GirlsAuthPage({ mode }: GirlsAuthPageProps) {
   const [errors, setErrors] = useState<FieldErrors>({})
 
   const [serverError, setServerError] = useState('')
+  const [pending, setPending] = useState(false)
 
   const isRegister = mode === 'register'
   const minPassword = isApiEnabled ? 10 : 8
@@ -81,6 +82,7 @@ export function GirlsAuthPage({ mode }: GirlsAuthPageProps) {
     }
 
     setServerError('')
+    setPending(true)
     const action = isRegister
       ? registerCustomer({
           email,
@@ -94,6 +96,7 @@ export function GirlsAuthPage({ mode }: GirlsAuthPageProps) {
     action
       .then(() => window.location.assign('/girls/live'))
       .catch((error: Error) => setServerError(error.message))
+      .finally(() => setPending(false))
   }
 
   return (
@@ -133,8 +136,9 @@ export function GirlsAuthPage({ mode }: GirlsAuthPageProps) {
           </div>
           <p className="relative z-10 max-w-md text-sm leading-7 text-cream/70">
             TimeMate customers browse companions for respectful, public,
-            time-based experiences. This demo page does not create an account
-            or send your information anywhere.
+            time-based experiences.
+            {!isApiEnabled &&
+              ' This demo page does not create an account or send your information anywhere.'}
           </p>
         </section>
 
@@ -180,7 +184,7 @@ export function GirlsAuthPage({ mode }: GirlsAuthPageProps) {
                   {isRegister
                     ? 'Use this demo form to explore the Girls Module registration flow.'
                     : 'Use this demo form to explore the Girls Module login flow.'}
-                  {' '}No details are stored or sent.
+                  {!isApiEnabled && ' No details are stored or sent.'}
                 </p>
 
                 <form className="mt-10" onSubmit={submit} noValidate>
@@ -337,9 +341,14 @@ export function GirlsAuthPage({ mode }: GirlsAuthPageProps) {
 
                   <button
                     type="submit"
+                    disabled={pending}
                     className="mt-9 w-full rounded-full bg-[linear-gradient(110deg,#F4D79A_0%,#E6B16C_48%,#BC7648_100%)] px-6 py-3.5 font-semibold text-ink transition hover:brightness-110 focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-plum"
                   >
-                    {isRegister ? 'Create demo profile' : 'Continue to demo'}
+                    {pending
+                      ? 'Please wait…'
+                      : isApiEnabled
+                        ? isRegister ? 'Create account' : 'Sign in'
+                        : isRegister ? 'Create demo profile' : 'Continue to demo'}
                   </button>
                 </form>
 
