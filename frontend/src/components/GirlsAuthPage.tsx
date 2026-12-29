@@ -1,4 +1,6 @@
 import { useState } from 'react'
+import { login } from '../api/auth'
+import { isApiEnabled } from '../api/client'
 
 type GirlsAuthPageProps = {
   mode: 'register' | 'login'
@@ -27,7 +29,10 @@ export function GirlsAuthPage({ mode }: GirlsAuthPageProps) {
   const [submitted, setSubmitted] = useState(false)
   const [errors, setErrors] = useState<FieldErrors>({})
 
+  const [serverError, setServerError] = useState('')
+
   const isRegister = mode === 'register'
+  const minPassword = isApiEnabled ? 10 : 8
 
   const submit = (event: React.FormEvent<HTMLFormElement>) => {
     event.preventDefault()
@@ -40,8 +45,8 @@ export function GirlsAuthPage({ mode }: GirlsAuthPageProps) {
     if (!email || !email.includes('@')) {
       nextErrors.email = 'Enter a valid email address.'
     }
-    if (password.length < 8) {
-      nextErrors.password = 'Use at least 8 characters.'
+    if (password.length < minPassword) {
+      nextErrors.password = `Use at least ${minPassword} characters.`
     }
 
     if (isRegister) {
@@ -65,7 +70,16 @@ export function GirlsAuthPage({ mode }: GirlsAuthPageProps) {
     }
 
     setErrors(nextErrors)
-    if (Object.keys(nextErrors).length === 0) setSubmitted(true)
+    if (Object.keys(nextErrors).length > 0) return
+    if (!isApiEnabled || isRegister) {
+      setSubmitted(true)
+      return
+    }
+
+    setServerError('')
+    login({ email, password })
+      .then(() => window.location.assign('/girls/live'))
+      .catch((error: Error) => setServerError(error.message))
   }
 
   return (
@@ -289,6 +303,12 @@ export function GirlsAuthPage({ mode }: GirlsAuthPageProps) {
                         </span>
                       )}
                     </>
+                  )}
+
+                  {serverError && (
+                    <p role="alert" className="mt-7 text-sm text-[#9A3F35]">
+                      {serverError}
+                    </p>
                   )}
 
                   <button
