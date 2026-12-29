@@ -1,9 +1,9 @@
-from datetime import date, datetime
+from datetime import date, datetime, timedelta
 from enum import Enum
 from typing import Literal
 from uuid import UUID
 
-from pydantic import AwareDatetime, BaseModel, ConfigDict, Field, field_validator
+from pydantic import AwareDatetime, BaseModel, ConfigDict, Field, field_validator, model_validator
 
 
 class UserRole(str, Enum):
@@ -148,6 +148,20 @@ class CompanionPublic(ApiContract):
     hourly_rate_paise: int
     interests: list[str]
     available_activities: list[str]
+
+
+class AvailabilityCreate(BaseModel):
+    model_config = ConfigDict(extra="forbid")
+
+    starts_at: AwareDatetime
+    ends_at: AwareDatetime
+
+    @model_validator(mode="after")
+    def check_range(self):
+        length = self.ends_at - self.starts_at
+        if not timedelta(hours=1) <= length <= timedelta(hours=24):
+            raise ValueError("A slot must last between 1 and 24 hours.")
+        return self
 
 
 class AvailabilityResponse(ApiContract):
