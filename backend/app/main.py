@@ -3,6 +3,7 @@ from fastapi.middleware.cors import CORSMiddleware
 
 from app.api.routes.health import router as health_router
 from app.api.routes.contracts import router as contracts_router
+from app.api.routes.bookings import router as bookings_router
 from app.config import settings
 
 
@@ -34,6 +35,10 @@ def create_app() -> FastAPI:
     )
     app.include_router(
         contracts_router,
+        prefix=settings.api_v1_prefix,
+    )
+    app.include_router(
+        bookings_router,
         prefix=settings.api_v1_prefix,
     )
     return app

@@ -1,0 +1,72 @@
+from datetime import date, datetime, timedelta, timezone
+
+import pytest
+
+from app.config import settings
+from app.models import CompanionProfile, CustomerProfile, User, UserRole
+from app.database import get_db
+from app.main import app
+
+URL = "/api/v1/bookings"
+
+
+@pytest.fixture
+def people(client, monkeypatch):
+    monkeypatch.setattr(settings, "allow_demo_auth", True)
+    with next(app.dependency_overrides[get_db]()) as db:
+        users = {
+            name: User(email=f"{name}@example.com", role=role)
+            for name, role in [
+                ("customer", UserRole.customer),
+                ("other", UserRole.customer),
+                ("companion", UserRole.companion),
+            ]
+        }
+        common = {"date_of_birth": date(1995, 1, 1), "city": "Chennai", "bio": "Hi"}
+        for name in ("customer", "other"):
+            db.add(CustomerProfile(user=users[name], full_name=name, **common))
+        profile = CompanionProfile(
+            user=users["companion"], display_name="Karan", gender="male",
+            hourly_rate_paise=240_000, **common,
+        )
+        db.add_all([*users.values(), profile])
+        db.commit()
+        headers = {n: {"X-Demo-User-Id": str(u.id)} for n, u in users.items()}
+        return {**headers, "companion_id": str(profile.id)}
+
+
+def payload(people, hours_ahead=48):
+    start = datetime.now(timezone.utc).replace(microsecond=0) + timedelta(hours=hours_ahead)
+    return {
+        "companion_profile_id": people["companion_id"],
+        "activity": "Coffee",
+        "starts_at": start.isoformat(),
+        "duration_minutes": 120,
+    }
+
+
+def book(client, people, **kwargs):
+    return client.post(URL, json=payload(people, **kwargs), headers=people["customer"])
+
+
+def test_customer_creates_priced_booking(client, people) -> None:
+    response = book(client, people)
+
+    assert response.status_code == 201
+    body = response.json()
+    assert body["status"] == "pending"
+    assert body["amount_paise"] == 480_000
+    assert body["platform_fee_paise"] == 48_000
+
+
+def test_booking_requires_authentication(client, people) -> None:
+    assert client.post(URL, json=payload(people)).status_code == 401
+
+
+def test_companion_cannot_create_booking(client, people) -> None:
+    response = client.post(URL, json=payload(people), headers=people["companion"])
+    assert response.status_code == 403
+
+
+def test_past_booking_is_rejected(client, people) -> None:
+    assert book(client, people, hours_ahead=-1).status_code == 422
