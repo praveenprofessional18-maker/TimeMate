@@ -1,5 +1,5 @@
-from datetime import datetime, timezone
-from uuid import uuid4
+from datetime import datetime, timedelta, timezone
+from uuid import UUID, uuid4
 
 from fastapi import APIRouter, Depends, HTTPException, status
 from sqlalchemy import select
@@ -12,6 +12,25 @@ from app.models import Booking, BookingStatus, CompanionProfile, User, UserRole
 from app.services.pricing import booking_amount_paise, platform_fee_paise
 
 router = APIRouter(prefix="/bookings", tags=["bookings"])
+
+
+def as_utc(value: datetime) -> datetime:
+    # SQLite drops the timezone; stored values are always UTC.
+    return value if value.tzinfo else value.replace(tzinfo=timezone.utc)
+
+
+def has_overlap(db: Session, companion_id: UUID, start: datetime, end: datetime) -> bool:
+    active = db.scalars(
+        select(Booking).where(
+            Booking.companion_profile_id == companion_id,
+            Booking.status.in_([BookingStatus.pending, BookingStatus.accepted]),
+            Booking.starts_at < end,
+        )
+    )
+    return any(
+        as_utc(item.starts_at) + timedelta(minutes=item.duration_minutes) > start
+        for item in active
+    )
 
 
 @router.post("", response_model=BookingResponse, status_code=status.HTTP_201_CREATED)
@@ -35,6 +54,10 @@ def create_booking(
     starts_at = payload.starts_at.astimezone(timezone.utc)
     if starts_at <= datetime.now(timezone.utc):
         raise HTTPException(422, "Booking must start in the future.")
+
+    ends_at = starts_at + timedelta(minutes=payload.duration_minutes)
+    if has_overlap(db, companion.id, starts_at, ends_at):
+        raise HTTPException(status.HTTP_409_CONFLICT, "Time slot is already taken.")
 
     amount = booking_amount_paise(companion.hourly_rate_paise, payload.duration_minutes)
     booking = Booking(

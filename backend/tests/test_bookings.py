@@ -70,3 +70,9 @@ def test_companion_cannot_create_booking(client, people) -> None:
 
 def test_past_booking_is_rejected(client, people) -> None:
     assert book(client, people, hours_ahead=-1).status_code == 422
+
+
+@pytest.mark.parametrize("hours_ahead, expected", [(49, 409), (47, 409), (50, 201)])
+def test_overlapping_slots(client, people, hours_ahead, expected) -> None:
+    book(client, people)
+    assert book(client, people, hours_ahead=hours_ahead).status_code == expected
