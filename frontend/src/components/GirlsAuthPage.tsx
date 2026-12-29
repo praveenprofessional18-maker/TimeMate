@@ -1,4 +1,6 @@
 import { useState } from 'react'
+import { login, registerCustomer } from '../api/auth'
+import { isApiEnabled } from '../api/client'
 
 type GirlsAuthPageProps = {
   mode: 'register' | 'login'
@@ -27,7 +29,11 @@ export function GirlsAuthPage({ mode }: GirlsAuthPageProps) {
   const [submitted, setSubmitted] = useState(false)
   const [errors, setErrors] = useState<FieldErrors>({})
 
+  const [serverError, setServerError] = useState('')
+  const [pending, setPending] = useState(false)
+
   const isRegister = mode === 'register'
+  const minPassword = isApiEnabled ? 10 : 8
 
   const submit = (event: React.FormEvent<HTMLFormElement>) => {
     event.preventDefault()
@@ -40,8 +46,8 @@ export function GirlsAuthPage({ mode }: GirlsAuthPageProps) {
     if (!email || !email.includes('@')) {
       nextErrors.email = 'Enter a valid email address.'
     }
-    if (password.length < 8) {
-      nextErrors.password = 'Use at least 8 characters.'
+    if (password.length < minPassword) {
+      nextErrors.password = `Use at least ${minPassword} characters.`
     }
 
     if (isRegister) {
@@ -65,7 +71,32 @@ export function GirlsAuthPage({ mode }: GirlsAuthPageProps) {
     }
 
     setErrors(nextErrors)
-    if (Object.keys(nextErrors).length === 0) setSubmitted(true)
+    const bio = String(form.get('bio') ?? '').trim()
+    if (isRegister && isApiEnabled && !bio) nextErrors.bio = 'Write a short bio.'
+
+    setErrors({ ...nextErrors })
+    if (Object.keys(nextErrors).length > 0) return
+    if (!isApiEnabled) {
+      setSubmitted(true)
+      return
+    }
+
+    setServerError('')
+    setPending(true)
+    const action = isRegister
+      ? registerCustomer({
+          email,
+          password,
+          bio,
+          full_name: String(form.get('name')).trim(),
+          date_of_birth: String(form.get('dateOfBirth')),
+          city: String(form.get('city')).trim(),
+        })
+      : login({ email, password })
+    action
+      .then(() => window.location.assign('/girls/live'))
+      .catch((error: Error) => setServerError(error.message))
+      .finally(() => setPending(false))
   }
 
   return (
@@ -105,8 +136,9 @@ export function GirlsAuthPage({ mode }: GirlsAuthPageProps) {
           </div>
           <p className="relative z-10 max-w-md text-sm leading-7 text-cream/70">
             TimeMate customers browse companions for respectful, public,
-            time-based experiences. This demo page does not create an account
-            or send your information anywhere.
+            time-based experiences.
+            {!isApiEnabled &&
+              ' This demo page does not create an account or send your information anywhere.'}
           </p>
         </section>
 
@@ -152,7 +184,7 @@ export function GirlsAuthPage({ mode }: GirlsAuthPageProps) {
                   {isRegister
                     ? 'Use this demo form to explore the Girls Module registration flow.'
                     : 'Use this demo form to explore the Girls Module login flow.'}
-                  {' '}No details are stored or sent.
+                  {!isApiEnabled && ' No details are stored or sent.'}
                 </p>
 
                 <form className="mt-10" onSubmit={submit} noValidate>
@@ -213,6 +245,16 @@ export function GirlsAuthPage({ mode }: GirlsAuthPageProps) {
                         )}
                       </label>
                     </>
+                  )}
+
+                  {isRegister && isApiEnabled && (
+                    <label className="mt-7 block">
+                      <span className="text-sm font-semibold">Short bio</span>
+                      <input name="bio" maxLength={1000} className={inputClass} />
+                      {errors.bio && (
+                        <span className="mt-2 block text-sm text-[#9A3F35]">{errors.bio}</span>
+                      )}
+                    </label>
                   )}
 
                   <label className="mt-7 block">
@@ -291,11 +333,22 @@ export function GirlsAuthPage({ mode }: GirlsAuthPageProps) {
                     </>
                   )}
 
+                  {serverError && (
+                    <p role="alert" className="mt-7 text-sm text-[#9A3F35]">
+                      {serverError}
+                    </p>
+                  )}
+
                   <button
                     type="submit"
+                    disabled={pending}
                     className="mt-9 w-full rounded-full bg-[linear-gradient(110deg,#F4D79A_0%,#E6B16C_48%,#BC7648_100%)] px-6 py-3.5 font-semibold text-ink transition hover:brightness-110 focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-plum"
                   >
-                    {isRegister ? 'Create demo profile' : 'Continue to demo'}
+                    {pending
+                      ? 'Please wait…'
+                      : isApiEnabled
+                        ? isRegister ? 'Create account' : 'Sign in'
+                        : isRegister ? 'Create demo profile' : 'Continue to demo'}
                   </button>
                 </form>
 

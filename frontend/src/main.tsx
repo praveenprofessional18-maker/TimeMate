@@ -12,6 +12,8 @@ import { GirlsCheckoutPage } from './components/GirlsCheckoutPage'
 import { GirlsReviewsPage } from './components/GirlsReviewsPage'
 import { GirlsSafetyPage } from './components/GirlsSafetyPage'
 import { ProviderRefundPage } from './components/ProviderRefundPage'
+import { LiveCompanionsPage } from './components/LiveCompanionsPage'
+import { LiveBookingsPage } from './components/LiveBookingsPage'
 import './index.css'
 
 const pathname = window.location.pathname.replace(/\/+$/, '')
@@ -34,7 +36,11 @@ const isProviderRefunds = pathname === '/girls/provider/refunds'
 
 createRoot(document.getElementById('root')!).render(
   <StrictMode>
-    {isProviderRefunds ? (
+    {pathname === '/girls/live' ? (
+      <LiveCompanionsPage />
+    ) : pathname === '/girls/live/bookings' ? (
+      <LiveBookingsPage />
+    ) : isProviderRefunds ? (
       <ProviderRefundPage />
     ) : isGirlsReviews ? (
       <GirlsReviewsPage />
