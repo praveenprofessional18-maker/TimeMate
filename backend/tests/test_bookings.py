@@ -2,7 +2,7 @@ from datetime import date, datetime, timedelta, timezone
 
 import pytest
 
-from app.models import CompanionProfile, CustomerProfile, User, UserRole
+from app.models import Availability, AvailabilityStatus, CompanionProfile, CustomerProfile, User, UserRole
 from app.database import get_db
 from app.main import app
 from app.services.tokens import create_session
@@ -28,7 +28,12 @@ def people(client):
             user=users["companion"], display_name="Karan", gender="male",
             hourly_rate_paise=240_000, **common,
         )
-        db.add_all([*users.values(), profile])
+        now = datetime.now(timezone.utc)
+        open_slot = Availability(
+            companion_profile=profile, status=AvailabilityStatus.available,
+            starts_at=now, ends_at=now + timedelta(days=7),
+        )
+        db.add_all([*users.values(), profile, open_slot])
         db.commit()
         headers = {
             n: {"Authorization": f"Bearer {create_session(db, u)}"}
@@ -109,3 +114,7 @@ def test_companion_responds_to_booking(client, people, action, result) -> None:
 
     assert client.post(url, headers=people["customer"]).status_code == 403
     assert client.post(url, headers=people["companion"]).json()["status"] == result
+
+
+def test_booking_outside_availability_is_rejected(client, people) -> None:
+    assert book(client, people, hours_ahead=24 * 30).status_code == 409
