@@ -3,12 +3,15 @@ from sqlalchemy import select
 from sqlalchemy.exc import IntegrityError
 from sqlalchemy.orm import Session
 
-from app.contracts import RegisterRequest, UserResponse
+from app.contracts import Credentials, RegisterRequest, TokenResponse, UserResponse
 from app.database import get_db
 from app.models import User, UserRole
-from app.services.passwords import hash_password
+from app.services.passwords import hash_password, verify_password
+from app.services.tokens import create_session
 
 router = APIRouter(prefix="/auth", tags=["auth"])
+# Checked for unknown emails so response time does not reveal which accounts exist.
+DUMMY_HASH = hash_password("not-a-real-password")
 
 
 @router.post("/register", response_model=UserResponse, status_code=status.HTTP_201_CREATED)
@@ -25,3 +28,13 @@ def register(payload: RegisterRequest, db: Session = Depends(get_db)) -> User:
         db.rollback()
         raise HTTPException(status.HTTP_409_CONFLICT, "Email is already registered.") from error
     return user
+
+
+@router.post("/login", response_model=TokenResponse)
+def login(payload: Credentials, db: Session = Depends(get_db)) -> TokenResponse:
+    user = db.scalar(select(User).where(User.email == payload.email))
+    stored = (user and user.password_hash) or DUMMY_HASH
+    valid = verify_password(payload.password, stored)
+    if not (valid and user and user.password_hash and user.is_active):
+        raise HTTPException(status.HTTP_401_UNAUTHORIZED, "Invalid email or password.")
+    return TokenResponse(access_token=create_session(db, user))

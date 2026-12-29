@@ -12,3 +12,15 @@ def test_register_hides_password_and_rejects_duplicates(client) -> None:
     assert response.status_code == 201
     assert not {"password", "password_hash"} & response.json().keys()
     assert register(client).status_code == 409
+
+
+def login(client, **change):
+    return client.post(f"{AUTH}/login", json={**ACCOUNT, **change})
+
+
+def test_login_returns_token_only_for_valid_credentials(client) -> None:
+    register(client)
+
+    assert login(client).json()["access_token"]
+    assert login(client, password="wrong password").status_code == 401
+    assert login(client, email="b@example.com").status_code == 401
