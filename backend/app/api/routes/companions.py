@@ -28,6 +28,8 @@ def list_companions(
     city: str | None = None,
     activity: str | None = None,
     max_rate_paise: int | None = Query(default=None, gt=0),
+    limit: int = Query(default=20, ge=1, le=100),
+    offset: int = Query(default=0, ge=0),
     db: Session = Depends(get_db),
 ) -> list[CompanionProfile]:
     query = visible_companions()
@@ -43,4 +45,4 @@ def list_companions(
             c for c in companions
             if wanted in (item.lower() for item in c.available_activities)
         ]
-    return companions
+    return companions[offset : offset + limit]

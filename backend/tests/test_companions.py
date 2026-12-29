@@ -47,3 +47,8 @@ def test_filter_by_maximum_rate(client, viewer) -> None:
 
 def test_filter_by_activity(client, viewer) -> None:
     assert names(client, viewer, activity="movies") == ["Arjun"]
+
+
+def test_results_are_paginated(client, viewer) -> None:
+    assert names(client, viewer, limit=1, offset=1) == ["Karan"]
+    assert client.get(URL, params={"limit": 500}, headers=viewer).status_code == 422
