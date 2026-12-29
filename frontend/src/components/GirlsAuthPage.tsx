@@ -1,5 +1,5 @@
 import { useState } from 'react'
-import { login } from '../api/auth'
+import { login, registerCustomer } from '../api/auth'
 import { isApiEnabled } from '../api/client'
 
 type GirlsAuthPageProps = {
@@ -70,14 +70,28 @@ export function GirlsAuthPage({ mode }: GirlsAuthPageProps) {
     }
 
     setErrors(nextErrors)
+    const bio = String(form.get('bio') ?? '').trim()
+    if (isRegister && isApiEnabled && !bio) nextErrors.bio = 'Write a short bio.'
+
+    setErrors({ ...nextErrors })
     if (Object.keys(nextErrors).length > 0) return
-    if (!isApiEnabled || isRegister) {
+    if (!isApiEnabled) {
       setSubmitted(true)
       return
     }
 
     setServerError('')
-    login({ email, password })
+    const action = isRegister
+      ? registerCustomer({
+          email,
+          password,
+          bio,
+          full_name: String(form.get('name')).trim(),
+          date_of_birth: String(form.get('dateOfBirth')),
+          city: String(form.get('city')).trim(),
+        })
+      : login({ email, password })
+    action
       .then(() => window.location.assign('/girls/live'))
       .catch((error: Error) => setServerError(error.message))
   }
@@ -227,6 +241,16 @@ export function GirlsAuthPage({ mode }: GirlsAuthPageProps) {
                         )}
                       </label>
                     </>
+                  )}
+
+                  {isRegister && isApiEnabled && (
+                    <label className="mt-7 block">
+                      <span className="text-sm font-semibold">Short bio</span>
+                      <input name="bio" maxLength={1000} className={inputClass} />
+                      {errors.bio && (
+                        <span className="mt-2 block text-sm text-[#9A3F35]">{errors.bio}</span>
+                      )}
+                    </label>
                   )}
 
                   <label className="mt-7 block">
