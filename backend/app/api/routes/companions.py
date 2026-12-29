@@ -1,4 +1,4 @@
-from fastapi import APIRouter, Depends
+from fastapi import APIRouter, Depends, Query
 from sqlalchemy import func, select
 from sqlalchemy.orm import Session
 
@@ -26,9 +26,12 @@ def visible_companions():
 @router.get("", response_model=list[CompanionPublic])
 def list_companions(
     city: str | None = None,
+    max_rate_paise: int | None = Query(default=None, gt=0),
     db: Session = Depends(get_db),
 ) -> list[CompanionProfile]:
     query = visible_companions()
     if city:
         query = query.where(func.lower(CompanionProfile.city) == city.strip().lower())
+    if max_rate_paise:
+        query = query.where(CompanionProfile.hourly_rate_paise <= max_rate_paise)
     return list(db.scalars(query))

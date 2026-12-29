@@ -39,3 +39,7 @@ def test_listing_requires_login_and_hides_private_fields(client, viewer) -> None
 
 def test_filter_by_city_ignores_case(client, viewer) -> None:
     assert names(client, viewer, city="chennai") == ["Karan"]
+
+
+def test_filter_by_maximum_rate(client, viewer) -> None:
+    assert names(client, viewer, max_rate_paise=250_000) == ["Karan"]
