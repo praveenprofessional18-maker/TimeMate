@@ -99,3 +99,11 @@ def test_booking_can_be_cancelled_only_once(client, people) -> None:
     assert first.json()["status"] == "cancelled"
     assert client.post(url, headers=people["customer"]).status_code == 409
     assert book(client, people).status_code == 201
+
+
+@pytest.mark.parametrize("action, result", [("accept", "accepted"), ("decline", "declined")])
+def test_companion_responds_to_booking(client, people, action, result) -> None:
+    url = f"{URL}/{book(client, people).json()['reference_id']}/{action}"
+
+    assert client.post(url, headers=people["customer"]).status_code == 403
+    assert client.post(url, headers=people["companion"]).json()["status"] == result

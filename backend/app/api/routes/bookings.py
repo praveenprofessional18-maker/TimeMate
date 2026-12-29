@@ -136,3 +136,28 @@ def cancel_booking(
     booking = find_booking(db, user, reference_id)
     active = {BookingStatus.pending, BookingStatus.accepted}
     return change_status(db, booking, active, BookingStatus.cancelled)
+
+
+def respond(db: Session, user: User, reference_id: str, new: BookingStatus) -> Booking:
+    if user.role != UserRole.companion:
+        raise HTTPException(status.HTTP_403_FORBIDDEN, "Only the companion can respond.")
+    booking = find_booking(db, user, reference_id)
+    return change_status(db, booking, {BookingStatus.pending}, new)
+
+
+@router.post("/{reference_id}/accept", response_model=BookingResponse)
+def accept_booking(
+    reference_id: str,
+    user: User = Depends(get_current_user),
+    db: Session = Depends(get_db),
+) -> Booking:
+    return respond(db, user, reference_id, BookingStatus.accepted)
+
+
+@router.post("/{reference_id}/decline", response_model=BookingResponse)
+def decline_booking(
+    reference_id: str,
+    user: User = Depends(get_current_user),
+    db: Session = Depends(get_db),
+) -> Booking:
+    return respond(db, user, reference_id, BookingStatus.declined)
