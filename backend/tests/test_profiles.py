@@ -30,3 +30,20 @@ def test_companion_profile_is_created_once_by_companions_only(client) -> None:
     assert client.post(url, json=body, headers=sign_up(client, "customer")).status_code == 403
     assert client.post(url, json=body, headers=companion).status_code == 201
     assert client.post(url, json=body, headers=companion).status_code == 409
+
+
+def test_profile_labels_are_trimmed_and_bounded(client) -> None:
+    headers = sign_up(client, "companion")
+    body = {
+        **PROFILE, "display_name": "Karan", "gender": "male",
+        "hourly_rate_paise": 240_000, "available_activities": [" Coffee "],
+        "interests": [" Music "],
+    }
+
+    response = client.post("/api/v1/profiles/companion", json=body, headers=headers)
+    assert response.status_code == 201
+    assert response.json()["available_activities"] == ["Coffee"]
+    assert response.json()["interests"] == ["Music"]
+
+    body["available_activities"] = [" "]
+    assert client.post("/api/v1/profiles/companion", json=body, headers=headers).status_code == 422
