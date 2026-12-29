@@ -14,6 +14,7 @@ type RequestOptions = {
   method?: 'GET' | 'POST' | 'DELETE'
   body?: unknown
   token?: string | null
+  signal?: AbortSignal
 }
 
 const isRecord = (value: unknown): value is Record<string, unknown> =>
@@ -43,8 +44,10 @@ export async function request<T>(path: string, options: RequestOptions = {}): Pr
       method: options.method ?? 'GET',
       headers,
       body: options.body === undefined ? undefined : JSON.stringify(options.body),
+      signal: options.signal,
     })
-  } catch {
+  } catch (error) {
+    if (options.signal?.aborted) throw error
     throw new ApiError('Cannot reach the server.', 0)
   }
 
