@@ -89,3 +89,18 @@ Run `alembic upgrade head` after pulling to add the new tables.
 
 Before public deployment: serve over HTTPS, add IP rate limiting, email
 verification, password reset and identity/age verification (age is self-declared).
+
+## Companion search and availability
+
+All routes need a bearer token.
+
+| Method | Path | Purpose |
+|---|---|---|
+| GET | `/companions` | Filter by `city`, `activity`, `max_rate_paise`; page with `limit`, `offset` |
+| GET | `/companions/{id}` | One public profile |
+| GET | `/companions/{id}/availability` | Upcoming open slots |
+| POST | `/availability` | Companion adds a slot (1 to 24 hours) |
+| DELETE | `/availability/{slot_id}` | Companion removes a slot |
+
+Bookings must fit entirely inside one open slot. Removing a slot does not cancel
+existing bookings.
