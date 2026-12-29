@@ -1,3 +1,11 @@
+from datetime import datetime, timedelta, timezone
+
+from sqlalchemy import select
+
+from app.database import get_db
+from app.main import app
+from app.models import User
+
 AUTH = "/api/v1/auth"
 ACCOUNT = {"email": "a@example.com", "password": "correct horse battery"}
 
@@ -68,3 +76,21 @@ def test_account_locks_after_repeated_failures(client) -> None:
         login(client, password="wrong password")
 
     assert login(client).status_code == 401
+
+
+def test_successful_login_clears_expired_lockout(client) -> None:
+    register(client)
+    with next(app.dependency_overrides[get_db]()) as db:
+        user = db.scalar(select(User).where(User.email == ACCOUNT["email"]))
+        assert user is not None
+        user.failed_logins = 4
+        user.locked_until = datetime.now(timezone.utc) - timedelta(minutes=1)
+        db.commit()
+
+    assert login(client).status_code == 200
+
+    with next(app.dependency_overrides[get_db]()) as db:
+        user = db.scalar(select(User).where(User.email == ACCOUNT["email"]))
+        assert user is not None
+        assert user.failed_logins == 0
+        assert user.locked_until is None

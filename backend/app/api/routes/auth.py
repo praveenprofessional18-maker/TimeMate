@@ -60,6 +60,7 @@ def login(payload: Credentials, db: Session = Depends(get_db)) -> TokenResponse:
             db.commit()
         raise HTTPException(status.HTTP_401_UNAUTHORIZED, "Invalid email or password.")
     user.failed_logins = 0
+    user.locked_until = None
     return TokenResponse(access_token=create_session(db, user))
 
 
