@@ -43,3 +43,7 @@ def test_filter_by_city_ignores_case(client, viewer) -> None:
 
 def test_filter_by_maximum_rate(client, viewer) -> None:
     assert names(client, viewer, max_rate_paise=250_000) == ["Karan"]
+
+
+def test_filter_by_activity(client, viewer) -> None:
+    assert names(client, viewer, activity="movies") == ["Arjun"]

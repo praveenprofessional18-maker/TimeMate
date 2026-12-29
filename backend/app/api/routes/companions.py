@@ -26,6 +26,7 @@ def visible_companions():
 @router.get("", response_model=list[CompanionPublic])
 def list_companions(
     city: str | None = None,
+    activity: str | None = None,
     max_rate_paise: int | None = Query(default=None, gt=0),
     db: Session = Depends(get_db),
 ) -> list[CompanionProfile]:
@@ -34,4 +35,12 @@ def list_companions(
         query = query.where(func.lower(CompanionProfile.city) == city.strip().lower())
     if max_rate_paise:
         query = query.where(CompanionProfile.hourly_rate_paise <= max_rate_paise)
-    return list(db.scalars(query))
+    companions = list(db.scalars(query))
+    if activity:
+        # Filtered in Python so SQLite and PostgreSQL behave the same.
+        wanted = activity.strip().lower()
+        companions = [
+            c for c in companions
+            if wanted in (item.lower() for item in c.available_activities)
+        ]
+    return companions
