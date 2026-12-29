@@ -1,3 +1,4 @@
+import { logout } from '../api/auth'
 import { useState, useSyncExternalStore } from 'react'
 import { demoChatApi } from '../chatApi'
 import {
@@ -259,9 +260,15 @@ export function GirlsSettingsPage() {
           <div className="border-t border-ink/20">
             <a
               href="/girls/login"
+              onClick={(event) => {
+                event.preventDefault()
+                logout()
+                  .catch(console.error)
+                  .finally(() => window.location.assign('/girls/login'))
+              }}
               className="block border-b border-ink/20 py-6 text-sm font-semibold"
             >
-              Logout from demo
+              Logout
             </a>
             <button
               type="button"
