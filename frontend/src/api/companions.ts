@@ -18,5 +18,8 @@ export const searchCompanions = (city: string, signal?: AbortSignal) =>
     signal,
   })
 
-export const listSlots = (companionId: string) =>
-  request<Slot[]>(`/companions/${companionId}/availability`, { token: getToken() })
+export const listSlots = (companionId: string, signal?: AbortSignal) =>
+  request<Slot[]>(`/companions/${companionId}/availability`, {
+    token: getToken(),
+    signal,
+  })
