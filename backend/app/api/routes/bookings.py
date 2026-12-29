@@ -91,3 +91,24 @@ def list_bookings(
 ) -> list[Booking]:
     query = select(Booking).where(owned_by(user)).order_by(Booking.starts_at)
     return list(db.scalars(query))
+
+
+def find_booking(db: Session, user: User, reference_id: str) -> Booking:
+    query = (
+        select(Booking)
+        .where(Booking.reference_id == reference_id, owned_by(user))
+        .with_for_update()
+    )
+    booking = db.scalar(query)
+    if booking is None:
+        raise HTTPException(status.HTTP_404_NOT_FOUND, "Booking not found.")
+    return booking
+
+
+@router.get("/{reference_id}", response_model=BookingResponse)
+def get_booking(
+    reference_id: str,
+    user: User = Depends(get_current_user),
+    db: Session = Depends(get_db),
+) -> Booking:
+    return find_booking(db, user, reference_id)
