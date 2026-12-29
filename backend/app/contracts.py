@@ -61,6 +61,11 @@ class Credentials(BaseModel):
     email: str = Field(max_length=320, pattern=r"^[^@\s]+@[^@\s]+\.[^@\s]+$")
     password: str = Field(min_length=10, max_length=128)
 
+    @field_validator("email", mode="before")
+    @classmethod
+    def strip_email(cls, value: object) -> object:
+        return value.strip() if isinstance(value, str) else value
+
     @field_validator("email")
     @classmethod
     def lowercase_email(cls, value: str) -> str:

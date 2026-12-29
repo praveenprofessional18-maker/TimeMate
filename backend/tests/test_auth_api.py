@@ -14,6 +14,16 @@ def test_register_hides_password_and_rejects_duplicates(client) -> None:
     assert register(client).status_code == 409
 
 
+def test_register_normalizes_email_whitespace_and_case(client) -> None:
+    response = client.post(
+        f"{AUTH}/register",
+        json={**ACCOUNT, "email": "  A@EXAMPLE.COM  ", "role": "customer"},
+    )
+
+    assert response.status_code == 201
+    assert response.json()["email"] == "a@example.com"
+
+
 def login(client, **change):
     return client.post(f"{AUTH}/login", json={**ACCOUNT, **change})
 
