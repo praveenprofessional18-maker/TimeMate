@@ -1,6 +1,7 @@
 import { useEffect, useState } from 'react'
 import { searchCompanions, type Companion } from '../api/companions'
 import { formatRupees } from '../api/dates'
+import { BookingForm } from './BookingForm'
 
 export function LiveCompanionsPage() {
   const [city, setCity] = useState('')
@@ -45,6 +46,7 @@ export function LiveCompanionsPage() {
               {companion.city} · {formatRupees(companion.hourly_rate_paise)} per hour
             </p>
             <p className="mt-2">{companion.bio}</p>
+            <BookingForm companion={companion} />
           </li>
         ))}
       </ul>
