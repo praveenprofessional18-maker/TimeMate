@@ -1,0 +1,37 @@
+import pytest
+
+URL = "/api/v1/companions"
+
+
+def sign_up(client, email, role):
+    account = {"email": email, "password": "correct horse battery"}
+    client.post("/api/v1/auth/register", json={**account, "role": role})
+    token = client.post("/api/v1/auth/login", json=account).json()["access_token"]
+    return {"Authorization": f"Bearer {token}"}
+
+
+@pytest.fixture
+def viewer(client):
+    for name, city, rate, activity in [
+        ("Arjun", "Bengaluru", 280_000, "Movies"),
+        ("Karan", "Chennai", 240_000, "Coffee"),
+    ]:
+        headers = sign_up(client, f"{name.lower()}@example.com", "companion")
+        profile = {
+            "display_name": name, "city": city, "hourly_rate_paise": rate,
+            "available_activities": [activity], "date_of_birth": "1995-01-01",
+            "gender": "male", "bio": "Hello",
+        }
+        client.post("/api/v1/profiles/companion", json=profile, headers=headers)
+    return sign_up(client, "viewer@example.com", "customer")
+
+
+def names(client, viewer, **params):
+    return [c["display_name"] for c in client.get(URL, params=params, headers=viewer).json()]
+
+
+def test_listing_requires_login_and_hides_private_fields(client, viewer) -> None:
+    assert client.get(URL).status_code == 401
+    first = client.get(URL, headers=viewer).json()[0]
+    assert not {"date_of_birth", "user_id"} & first.keys()
+    assert names(client, viewer) == ["Arjun", "Karan"]

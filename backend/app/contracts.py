@@ -137,6 +137,19 @@ class CompanionProfileResponse(ApiContract):
     public_profile: bool
 
 
+class CompanionPublic(ApiContract):
+    """What other users may see: no birth date or account ID."""
+
+    id: UUID
+    display_name: str
+    city: str
+    gender: str
+    bio: str
+    hourly_rate_paise: int
+    interests: list[str]
+    available_activities: list[str]
+
+
 class AvailabilityResponse(ApiContract):
     id: UUID
     companion_profile_id: UUID
