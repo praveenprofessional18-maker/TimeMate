@@ -1,4 +1,6 @@
-from fastapi import APIRouter, Depends, Query
+from uuid import UUID
+
+from fastapi import APIRouter, Depends, HTTPException, Query
 from sqlalchemy import func, select
 from sqlalchemy.orm import Session
 
@@ -46,3 +48,15 @@ def list_companions(
             if wanted in (item.lower() for item in c.available_activities)
         ]
     return companions[offset : offset + limit]
+
+
+def find_companion(db: Session, companion_id: UUID) -> CompanionProfile:
+    companion = db.scalar(visible_companions().where(CompanionProfile.id == companion_id))
+    if companion is None:
+        raise HTTPException(404, "Companion not found.")
+    return companion
+
+
+@router.get("/{companion_id}", response_model=CompanionPublic)
+def get_companion(companion_id: UUID, db: Session = Depends(get_db)) -> CompanionProfile:
+    return find_companion(db, companion_id)

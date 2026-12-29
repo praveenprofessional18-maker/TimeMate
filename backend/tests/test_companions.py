@@ -52,3 +52,11 @@ def test_filter_by_activity(client, viewer) -> None:
 def test_results_are_paginated(client, viewer) -> None:
     assert names(client, viewer, limit=1, offset=1) == ["Karan"]
     assert client.get(URL, params={"limit": 500}, headers=viewer).status_code == 422
+
+
+def test_companion_detail(client, viewer) -> None:
+    companion = client.get(URL, headers=viewer).json()[0]
+
+    assert client.get(f"{URL}/{companion['id']}", headers=viewer).json() == companion
+    missing = "00000000-0000-0000-0000-000000000000"
+    assert client.get(f"{URL}/{missing}", headers=viewer).status_code == 404
