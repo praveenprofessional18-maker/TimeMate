@@ -3,7 +3,7 @@ from enum import Enum
 from typing import Literal
 from uuid import UUID
 
-from pydantic import BaseModel, ConfigDict, Field
+from pydantic import AwareDatetime, BaseModel, ConfigDict, Field
 
 
 class UserRole(str, Enum):
@@ -93,6 +93,15 @@ class AvailabilityResponse(ApiContract):
     starts_at: datetime
     ends_at: datetime
     status: AvailabilityStatus
+
+
+class BookingCreate(BaseModel):
+    model_config = ConfigDict(extra="forbid", str_strip_whitespace=True)
+
+    companion_profile_id: UUID
+    activity: str = Field(min_length=1, max_length=160)
+    starts_at: AwareDatetime
+    duration_minutes: int = Field(ge=60, le=480, multiple_of=30)
 
 
 class BookingResponse(ApiContract):
