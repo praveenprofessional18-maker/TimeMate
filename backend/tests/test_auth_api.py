@@ -45,3 +45,11 @@ def test_logout_revokes_the_token(client) -> None:
 
     assert client.post(f"{AUTH}/logout", headers=headers).status_code == 204
     assert client.get(f"{AUTH}/me", headers=headers).status_code == 401
+
+
+def test_account_locks_after_repeated_failures(client) -> None:
+    register(client)
+    for _ in range(5):
+        login(client, password="wrong password")
+
+    assert login(client).status_code == 401
