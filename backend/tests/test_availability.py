@@ -39,3 +39,11 @@ def test_list_upcoming_slots(client) -> None:
     url = f"/api/v1/companions/{created['companion_profile_id']}/availability"
 
     assert [item["id"] for item in client.get(url, headers=headers).json()] == [created["id"]]
+
+
+def test_owner_can_delete_a_slot(client) -> None:
+    headers = companion(client)
+    url = f"{URL}/{client.post(URL, json=slot(), headers=headers).json()['id']}"
+
+    assert client.delete(url, headers=headers).status_code == 204
+    assert client.delete(url, headers=headers).status_code == 404

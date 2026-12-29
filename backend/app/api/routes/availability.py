@@ -73,3 +73,17 @@ def list_availability(companion_id: UUID, db: Session = Depends(get_db)) -> list
         .order_by(Availability.starts_at)
     )
     return list(db.scalars(query))
+
+
+@router.delete("/availability/{slot_id}", status_code=204)
+def delete_availability(
+    slot_id: UUID,
+    user: User = Depends(get_current_user),
+    db: Session = Depends(get_db),
+) -> None:
+    profile = own_profile(db, user)
+    slot = db.get(Availability, slot_id)
+    if slot is None or slot.companion_profile_id != profile.id:
+        raise HTTPException(404, "Slot not found.")
+    db.delete(slot)
+    db.commit()
