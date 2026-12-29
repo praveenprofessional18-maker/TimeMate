@@ -94,6 +94,28 @@ class CustomerProfileResponse(ApiContract):
     interests: list[str]
 
 
+class ProfileCreate(BaseModel):
+    model_config = ConfigDict(extra="forbid", str_strip_whitespace=True)
+
+    date_of_birth: date
+    city: str = Field(min_length=1, max_length=120)
+    bio: str = Field(min_length=1, max_length=1000)
+    interests: list[str] = Field(default_factory=list, max_length=20)
+
+    @field_validator("date_of_birth")
+    @classmethod
+    def must_be_adult(cls, born: date) -> date:
+        today = date.today()
+        age = today.year - born.year - ((today.month, today.day) < (born.month, born.day))
+        if age < 18:
+            raise ValueError("You must be at least 18 years old.")
+        return born
+
+
+class CustomerProfileCreate(ProfileCreate):
+    full_name: str = Field(min_length=1, max_length=160)
+
+
 class CompanionProfileResponse(ApiContract):
     id: UUID
     user_id: UUID
