@@ -2,17 +2,16 @@ from datetime import date, datetime, timedelta, timezone
 
 import pytest
 
-from app.config import settings
 from app.models import CompanionProfile, CustomerProfile, User, UserRole
 from app.database import get_db
 from app.main import app
+from app.services.tokens import create_session
 
 URL = "/api/v1/bookings"
 
 
 @pytest.fixture
-def people(client, monkeypatch):
-    monkeypatch.setattr(settings, "allow_demo_auth", True)
+def people(client):
     with next(app.dependency_overrides[get_db]()) as db:
         users = {
             name: User(email=f"{name}@example.com", role=role)
@@ -31,7 +30,10 @@ def people(client, monkeypatch):
         )
         db.add_all([*users.values(), profile])
         db.commit()
-        headers = {n: {"X-Demo-User-Id": str(u.id)} for n, u in users.items()}
+        headers = {
+            n: {"Authorization": f"Bearer {create_session(db, u)}"}
+            for n, u in users.items()
+        }
         return {**headers, "companion_id": str(profile.id)}
 
 

@@ -1,0 +1,55 @@
+AUTH = "/api/v1/auth"
+ACCOUNT = {"email": "a@example.com", "password": "correct horse battery"}
+
+
+def register(client):
+    return client.post(f"{AUTH}/register", json={**ACCOUNT, "role": "customer"})
+
+
+def test_register_hides_password_and_rejects_duplicates(client) -> None:
+    response = register(client)
+
+    assert response.status_code == 201
+    assert not {"password", "password_hash"} & response.json().keys()
+    assert register(client).status_code == 409
+
+
+def login(client, **change):
+    return client.post(f"{AUTH}/login", json={**ACCOUNT, **change})
+
+
+def test_login_returns_token_only_for_valid_credentials(client) -> None:
+    register(client)
+
+    assert login(client).json()["access_token"]
+    assert login(client, password="wrong password").status_code == 401
+    assert login(client, email="b@example.com").status_code == 401
+
+
+def auth_header(client):
+    register(client)
+    return {"Authorization": f"Bearer {login(client).json()['access_token']}"}
+
+
+def test_me_requires_a_valid_token(client) -> None:
+    headers = auth_header(client)
+
+    assert client.get(f"{AUTH}/me", headers=headers).json()["email"] == ACCOUNT["email"]
+    bad = {"Authorization": "Bearer nonsense"}
+    assert client.get(f"{AUTH}/me", headers=bad).status_code == 401
+    assert client.get(f"{AUTH}/me").status_code == 401
+
+
+def test_logout_revokes_the_token(client) -> None:
+    headers = auth_header(client)
+
+    assert client.post(f"{AUTH}/logout", headers=headers).status_code == 204
+    assert client.get(f"{AUTH}/me", headers=headers).status_code == 401
+
+
+def test_account_locks_after_repeated_failures(client) -> None:
+    register(client)
+    for _ in range(5):
+        login(client, password="wrong password")
+
+    assert login(client).status_code == 401

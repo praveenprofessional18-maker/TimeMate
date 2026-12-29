@@ -34,6 +34,7 @@ def test_initial_migration_upgrades_and_downgrades(tmp_path, monkeypatch) -> Non
         "messages",
         "reviews",
         "reports",
+        "auth_sessions",
     } <= table_names
 
     command.downgrade(config, "base")

@@ -73,6 +73,19 @@ database. PostgreSQL integration is provided by Docker Compose.
 | POST | `/bookings/{reference_id}/cancel` | Booking participant |
 | POST | `/bookings/{reference_id}/accept` or `/decline` | Companion |
 
-Real authentication is not built yet. For local testing only, set
-`ALLOW_DEMO_AUTH=true` and send `X-Demo-User-Id: <user uuid>`.
-Anyone who knows a user ID can act as that user, so never enable this on a deployed server.
+All booking routes need `Authorization: Bearer <token>`.
+
+## Accounts
+
+| Method | Path | Purpose |
+|---|---|---|
+| POST | `/auth/register` | Create a customer or companion account |
+| POST | `/auth/login` | Get a token, valid for 7 days |
+| GET | `/auth/me` | Current user |
+| POST | `/auth/logout` | Revoke the current token |
+| POST | `/profiles/customer` or `/profiles/companion` | Create your profile (18+) |
+
+Run `alembic upgrade head` after pulling to add the new tables.
+
+Before public deployment: serve over HTTPS, add IP rate limiting, email
+verification, password reset and identity/age verification (age is self-declared).

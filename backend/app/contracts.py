@@ -3,7 +3,7 @@ from enum import Enum
 from typing import Literal
 from uuid import UUID
 
-from pydantic import AwareDatetime, BaseModel, ConfigDict, Field
+from pydantic import AwareDatetime, BaseModel, ConfigDict, Field, field_validator
 
 
 class UserRole(str, Enum):
@@ -55,6 +55,27 @@ class HealthResponse(ApiContract):
     environment: str
 
 
+class Credentials(BaseModel):
+    model_config = ConfigDict(extra="forbid")
+
+    email: str = Field(max_length=320, pattern=r"^[^@\s]+@[^@\s]+\.[^@\s]+$")
+    password: str = Field(min_length=10, max_length=128)
+
+    @field_validator("email")
+    @classmethod
+    def lowercase_email(cls, value: str) -> str:
+        return value.lower()
+
+
+class RegisterRequest(Credentials):
+    role: UserRole
+
+
+class TokenResponse(BaseModel):
+    access_token: str
+    token_type: Literal["bearer"] = "bearer"
+
+
 class UserResponse(ApiContract):
     id: UUID
     email: str
@@ -71,6 +92,35 @@ class CustomerProfileResponse(ApiContract):
     city: str
     bio: str
     interests: list[str]
+
+
+class ProfileCreate(BaseModel):
+    model_config = ConfigDict(extra="forbid", str_strip_whitespace=True)
+
+    date_of_birth: date
+    city: str = Field(min_length=1, max_length=120)
+    bio: str = Field(min_length=1, max_length=1000)
+    interests: list[str] = Field(default_factory=list, max_length=20)
+
+    @field_validator("date_of_birth")
+    @classmethod
+    def must_be_adult(cls, born: date) -> date:
+        today = date.today()
+        age = today.year - born.year - ((today.month, today.day) < (born.month, born.day))
+        if age < 18:
+            raise ValueError("You must be at least 18 years old.")
+        return born
+
+
+class CustomerProfileCreate(ProfileCreate):
+    full_name: str = Field(min_length=1, max_length=160)
+
+
+class CompanionProfileCreate(ProfileCreate):
+    display_name: str = Field(min_length=1, max_length=160)
+    gender: str = Field(min_length=1, max_length=40)
+    hourly_rate_paise: int = Field(gt=0, le=10_000_000)
+    available_activities: list[str] = Field(min_length=1, max_length=20)
 
 
 class CompanionProfileResponse(ApiContract):
