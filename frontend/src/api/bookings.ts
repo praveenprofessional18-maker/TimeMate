@@ -21,7 +21,8 @@ export type NewBooking = {
 export const createBooking = (body: NewBooking) =>
   request<Booking>('/bookings', { method: 'POST', body, token: getToken() })
 
-export const listBookings = () => request<Booking[]>('/bookings', { token: getToken() })
+export const listBookings = (signal?: AbortSignal) =>
+  request<Booking[]>('/bookings', { token: getToken(), signal })
 
 export const cancelBooking = (reference: string) =>
   request<Booking>(`/bookings/${reference}/cancel`, { method: 'POST', token: getToken() })

@@ -8,12 +8,17 @@ export function LiveBookingsPage() {
   const [cancelling, setCancelling] = useState<Set<string>>(() => new Set())
 
   useEffect(() => {
-    listBookings()
+    const controller = new AbortController()
+    listBookings(controller.signal)
       .then((result) => {
+        if (controller.signal.aborted) return
         setBookings(result)
         setMessage(result.length ? '' : 'No bookings yet.')
       })
-      .catch((error: Error) => setMessage(error.message))
+      .catch((error: Error) => {
+        if (!controller.signal.aborted) setMessage(error.message)
+      })
+    return () => controller.abort()
   }, [])
 
   const cancel = (reference: string) => {
