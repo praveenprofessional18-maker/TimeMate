@@ -62,3 +62,17 @@ synthetic development values only. Do not commit real database credentials.
 
 The test suite runs the Alembic initial migration against a temporary SQLite
 database. PostgreSQL integration is provided by Docker Compose.
+
+## Bookings API (under `/api/v1`)
+
+| Method | Path | Who |
+|---|---|---|
+| POST | `/bookings` | Customer |
+| GET | `/bookings` | Customer or companion (own only) |
+| GET | `/bookings/{reference_id}` | Booking participant |
+| POST | `/bookings/{reference_id}/cancel` | Booking participant |
+| POST | `/bookings/{reference_id}/accept` or `/decline` | Companion |
+
+Real authentication is not built yet. For local testing only, set
+`ALLOW_DEMO_AUTH=true` and send `X-Demo-User-Id: <user uuid>`.
+Anyone who knows a user ID can act as that user, so never enable this on a deployed server.
