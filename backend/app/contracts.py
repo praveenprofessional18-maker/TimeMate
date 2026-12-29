@@ -61,6 +61,11 @@ class Credentials(BaseModel):
     email: str = Field(max_length=320, pattern=r"^[^@\s]+@[^@\s]+\.[^@\s]+$")
     password: str = Field(min_length=10, max_length=128)
 
+    @field_validator("email", mode="before")
+    @classmethod
+    def strip_email(cls, value: object) -> object:
+        return value.strip() if isinstance(value, str) else value
+
     @field_validator("email")
     @classmethod
     def lowercase_email(cls, value: str) -> str:
@@ -102,6 +107,13 @@ class ProfileCreate(BaseModel):
     bio: str = Field(min_length=1, max_length=1000)
     interests: list[str] = Field(default_factory=list, max_length=20)
 
+    @field_validator("interests")
+    @classmethod
+    def validate_interests(cls, values: list[str]) -> list[str]:
+        if any(not value or len(value) > 80 for value in values):
+            raise ValueError("Interests must contain 1 to 80 characters.")
+        return values
+
     @field_validator("date_of_birth")
     @classmethod
     def must_be_adult(cls, born: date) -> date:
@@ -121,6 +133,13 @@ class CompanionProfileCreate(ProfileCreate):
     gender: str = Field(min_length=1, max_length=40)
     hourly_rate_paise: int = Field(gt=0, le=10_000_000)
     available_activities: list[str] = Field(min_length=1, max_length=20)
+
+    @field_validator("available_activities")
+    @classmethod
+    def validate_activities(cls, values: list[str]) -> list[str]:
+        if any(not value or len(value) > 80 for value in values):
+            raise ValueError("Activities must contain 1 to 80 characters.")
+        return values
 
 
 class CompanionProfileResponse(ApiContract):

@@ -39,15 +39,16 @@ def list_companions(
         query = query.where(func.lower(CompanionProfile.city) == city.strip().lower())
     if max_rate_paise:
         query = query.where(CompanionProfile.hourly_rate_paise <= max_rate_paise)
-    companions = list(db.scalars(query))
     if activity:
         # Filtered in Python so SQLite and PostgreSQL behave the same.
         wanted = activity.strip().lower()
+        companions = list(db.scalars(query))
         companions = [
             c for c in companions
             if wanted in (item.lower() for item in c.available_activities)
         ]
-    return companions[offset : offset + limit]
+        return companions[offset : offset + limit]
+    return list(db.scalars(query.offset(offset).limit(limit)))
 
 
 def find_companion(db: Session, companion_id: UUID) -> CompanionProfile:

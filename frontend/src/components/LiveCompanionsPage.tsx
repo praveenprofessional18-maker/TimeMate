@@ -9,16 +9,24 @@ export function LiveCompanionsPage() {
   const [message, setMessage] = useState('Loading…')
 
   useEffect(() => {
-    let current = true
-    searchCompanions(city.trim())
-      .then((result) => {
-        if (!current) return
-        setCompanions(result)
-        setMessage(result.length ? '' : 'No companions found.')
-      })
-      .catch((error: Error) => current && setMessage(error.message))
+    const controller = new AbortController()
+    setCompanions([])
+    setMessage('Searching…')
+    const timeout = window.setTimeout(() => {
+      searchCompanions(city.trim(), controller.signal)
+        .then((result) => {
+          setCompanions(result)
+          setMessage(result.length ? '' : 'No companions found.')
+        })
+        .catch((error: Error) => {
+          if (!controller.signal.aborted) {
+            setMessage(error.message)
+          }
+        })
+    }, 250)
     return () => {
-      current = false
+      window.clearTimeout(timeout)
+      controller.abort()
     }
   }, [city])
 

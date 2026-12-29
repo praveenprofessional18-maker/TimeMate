@@ -71,6 +71,17 @@ def create_booking(
     if companion is None or not companion.public_profile:
         raise HTTPException(status.HTTP_404_NOT_FOUND, "Companion not found.")
 
+    activity = next(
+        (
+            offered
+            for offered in companion.available_activities
+            if offered.casefold() == payload.activity.casefold()
+        ),
+        None,
+    )
+    if activity is None:
+        raise HTTPException(status.HTTP_422_UNPROCESSABLE_ENTITY, "Activity is not offered.")
+
     starts_at = payload.starts_at.astimezone(timezone.utc)
     if starts_at <= datetime.now(timezone.utc):
         raise HTTPException(422, "Booking must start in the future.")
@@ -87,7 +98,7 @@ def create_booking(
         reference_id=f"TM-{uuid4().hex[:12].upper()}",
         customer_profile_id=user.customer_profile.id,
         companion_profile_id=companion.id,
-        activity=payload.activity,
+        activity=activity,
         starts_at=starts_at,
         duration_minutes=payload.duration_minutes,
         amount_paise=amount,

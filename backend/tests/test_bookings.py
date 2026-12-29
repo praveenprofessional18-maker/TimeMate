@@ -26,7 +26,7 @@ def people(client):
             db.add(CustomerProfile(user=users[name], full_name=name, **common))
         profile = CompanionProfile(
             user=users["companion"], display_name="Karan", gender="male",
-            hourly_rate_paise=240_000, **common,
+            hourly_rate_paise=240_000, available_activities=["Coffee"], **common,
         )
         now = datetime.now(timezone.utc)
         open_slot = Availability(
@@ -42,11 +42,11 @@ def people(client):
         return {**headers, "companion_id": str(profile.id)}
 
 
-def payload(people, hours_ahead=48):
+def payload(people, hours_ahead=48, activity="Coffee"):
     start = datetime.now(timezone.utc).replace(microsecond=0) + timedelta(hours=hours_ahead)
     return {
         "companion_profile_id": people["companion_id"],
-        "activity": "Coffee",
+        "activity": activity,
         "starts_at": start.isoformat(),
         "duration_minutes": 120,
     }
@@ -64,6 +64,14 @@ def test_customer_creates_priced_booking(client, people) -> None:
     assert body["status"] == "pending"
     assert body["amount_paise"] == 480_000
     assert body["platform_fee_paise"] == 48_000
+
+
+def test_booking_requires_an_offered_activity_and_stores_its_canonical_name(client, people) -> None:
+    assert book(client, people, activity="Dinner").status_code == 422
+
+    response = book(client, people, activity=" coffee ")
+    assert response.status_code == 201
+    assert response.json()["activity"] == "Coffee"
 
 
 def test_booking_requires_authentication(client, people) -> None:

@@ -1,5 +1,11 @@
 import pytest
 
+from sqlalchemy import select
+
+from app.database import get_db
+from app.main import app
+from app.models import CompanionProfile, User
+
 URL = "/api/v1/companions"
 
 
@@ -60,3 +66,17 @@ def test_companion_detail(client, viewer) -> None:
     assert client.get(f"{URL}/{companion['id']}", headers=viewer).json() == companion
     missing = "00000000-0000-0000-0000-000000000000"
     assert client.get(f"{URL}/{missing}", headers=viewer).status_code == 404
+
+
+def test_search_hides_private_and_inactive_companions(client, viewer) -> None:
+    with next(app.dependency_overrides[get_db]()) as db:
+        arjun = db.scalar(
+            select(CompanionProfile).where(CompanionProfile.display_name == "Arjun")
+        )
+        karan = db.scalar(select(User).where(User.email == "karan@example.com"))
+        assert arjun is not None and karan is not None
+        arjun.public_profile = False
+        karan.is_active = False
+        db.commit()
+
+    assert names(client, viewer) == []

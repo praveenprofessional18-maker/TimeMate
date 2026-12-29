@@ -15,5 +15,13 @@ def hash_password(password: str) -> str:
 
 
 def verify_password(password: str, stored: str) -> bool:
-    salt, digest = stored.split("$")
-    return hmac.compare_digest(_derive(password, bytes.fromhex(salt)), bytes.fromhex(digest))
+    parts = stored.split("$")
+    if len(parts) != 2:
+        return False
+    try:
+        salt, digest = (bytes.fromhex(part) for part in parts)
+    except ValueError:
+        return False
+    if len(salt) != 16 or len(digest) != 64:
+        return False
+    return hmac.compare_digest(_derive(password, salt), digest)

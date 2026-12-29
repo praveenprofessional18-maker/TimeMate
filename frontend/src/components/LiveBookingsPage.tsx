@@ -5,17 +5,25 @@ import { formatDateTime, formatRupees } from '../api/dates'
 export function LiveBookingsPage() {
   const [bookings, setBookings] = useState<Booking[]>([])
   const [message, setMessage] = useState('Loading…')
+  const [cancelling, setCancelling] = useState<Set<string>>(() => new Set())
 
   useEffect(() => {
-    listBookings()
+    const controller = new AbortController()
+    listBookings(controller.signal)
       .then((result) => {
+        if (controller.signal.aborted) return
         setBookings(result)
         setMessage(result.length ? '' : 'No bookings yet.')
       })
-      .catch((error: Error) => setMessage(error.message))
+      .catch((error: Error) => {
+        if (!controller.signal.aborted) setMessage(error.message)
+      })
+    return () => controller.abort()
   }, [])
 
-  const cancel = (reference: string) =>
+  const cancel = (reference: string) => {
+    if (cancelling.has(reference)) return
+    setCancelling((items) => new Set(items).add(reference))
     cancelBooking(reference)
       .then((updated) =>
         setBookings((items) =>
@@ -23,6 +31,14 @@ export function LiveBookingsPage() {
         ),
       )
       .catch((error: Error) => setMessage(error.message))
+      .finally(() =>
+        setCancelling((items) => {
+          const next = new Set(items)
+          next.delete(reference)
+          return next
+        }),
+      )
+  }
 
   return (
     <main className="mx-auto max-w-3xl px-5 py-10 text-ink">
@@ -44,10 +60,11 @@ export function LiveBookingsPage() {
             {(booking.status === 'pending' || booking.status === 'accepted') && (
               <button
                 type="button"
+                disabled={cancelling.has(booking.reference_id)}
                 onClick={() => cancel(booking.reference_id)}
-                className="mt-2 text-sm font-semibold text-plum underline"
+                className="mt-2 text-sm font-semibold text-plum underline disabled:cursor-wait disabled:opacity-60"
               >
-                Cancel booking
+                {cancelling.has(booking.reference_id) ? 'Cancelling…' : 'Cancel booking'}
               </button>
             )}
           </li>
