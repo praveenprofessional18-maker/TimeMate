@@ -4,7 +4,8 @@ from sqlalchemy import select
 
 from app.database import get_db
 from app.main import app
-from app.models import User
+from app.models import AuthSession, User
+from app.services.tokens import hash_token
 
 AUTH = "/api/v1/auth"
 ACCOUNT = {"email": "a@example.com", "password": "correct horse battery"}
@@ -61,6 +62,18 @@ def test_me_requires_a_valid_token(client) -> None:
     bad = {"Authorization": "Bearer nonsense"}
     assert client.get(f"{AUTH}/me", headers=bad).status_code == 401
     assert client.get(f"{AUTH}/me").status_code == 401
+
+
+def test_expired_session_is_rejected(client) -> None:
+    headers = auth_header(client)
+    token = headers["Authorization"].removeprefix("Bearer ")
+    with next(app.dependency_overrides[get_db]()) as db:
+        session = db.get(AuthSession, hash_token(token))
+        assert session is not None
+        session.expires_at = datetime.now(timezone.utc) - timedelta(seconds=1)
+        db.commit()
+
+    assert client.get(f"{AUTH}/me", headers=headers).status_code == 401
 
 
 def test_logout_revokes_the_token(client) -> None:
