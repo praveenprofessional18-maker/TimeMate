@@ -31,7 +31,12 @@ def login(client, **change):
 def test_login_returns_token_only_for_valid_credentials(client) -> None:
     register(client)
 
-    assert login(client).json()["access_token"]
+    response = login(client)
+    assert response.json()["access_token"]
+    assert response.headers["cache-control"] == "no-store"
+    assert response.headers["x-content-type-options"] == "nosniff"
+    assert response.headers["x-frame-options"] == "DENY"
+    assert response.headers["referrer-policy"] == "no-referrer"
     assert login(client, password="wrong password").status_code == 401
     assert login(client, email="b@example.com").status_code == 401
 
