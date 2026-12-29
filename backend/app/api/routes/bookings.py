@@ -74,3 +74,20 @@ def create_booking(
     db.add(booking)
     db.commit()
     return booking
+
+
+def owned_by(user: User):
+    if user.role == UserRole.customer and user.customer_profile:
+        return Booking.customer_profile_id == user.customer_profile.id
+    if user.role == UserRole.companion and user.companion_profile:
+        return Booking.companion_profile_id == user.companion_profile.id
+    raise HTTPException(status.HTTP_403_FORBIDDEN, "A profile is required.")
+
+
+@router.get("", response_model=list[BookingResponse])
+def list_bookings(
+    user: User = Depends(get_current_user),
+    db: Session = Depends(get_db),
+) -> list[Booking]:
+    query = select(Booking).where(owned_by(user)).order_by(Booking.starts_at)
+    return list(db.scalars(query))

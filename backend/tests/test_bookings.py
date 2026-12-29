@@ -76,3 +76,10 @@ def test_past_booking_is_rejected(client, people) -> None:
 def test_overlapping_slots(client, people, hours_ahead, expected) -> None:
     book(client, people)
     assert book(client, people, hours_ahead=hours_ahead).status_code == expected
+
+
+def test_users_only_list_their_own_bookings(client, people) -> None:
+    book(client, people)
+
+    for name, count in [("customer", 1), ("companion", 1), ("other", 0)]:
+        assert len(client.get(URL, headers=people[name]).json()) == count
