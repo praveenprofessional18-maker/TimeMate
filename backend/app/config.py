@@ -10,8 +10,6 @@ class Settings(BaseSettings):
     )
     api_v1_prefix: str = "/api/v1"
     cors_origins: str = "http://localhost:5173"
-    # Local testing only: trusts the X-Demo-User-Id header. Never enable in production.
-    allow_demo_auth: bool = False
 
     model_config = SettingsConfigDict(
         env_file=".env",
