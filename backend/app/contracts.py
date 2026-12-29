@@ -116,6 +116,13 @@ class CustomerProfileCreate(ProfileCreate):
     full_name: str = Field(min_length=1, max_length=160)
 
 
+class CompanionProfileCreate(ProfileCreate):
+    display_name: str = Field(min_length=1, max_length=160)
+    gender: str = Field(min_length=1, max_length=40)
+    hourly_rate_paise: int = Field(gt=0, le=10_000_000)
+    available_activities: list[str] = Field(min_length=1, max_length=20)
+
+
 class CompanionProfileResponse(ApiContract):
     id: UUID
     user_id: UUID

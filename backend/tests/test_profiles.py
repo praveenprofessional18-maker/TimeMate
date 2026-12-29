@@ -17,3 +17,16 @@ def test_customer_profile_requires_an_adult(client, born, expected) -> None:
         "/api/v1/profiles/customer", json=body, headers=sign_up(client, "customer")
     )
     assert response.status_code == expected
+
+
+def test_companion_profile_is_created_once_by_companions_only(client) -> None:
+    body = {
+        **PROFILE, "display_name": "Karan", "gender": "male",
+        "hourly_rate_paise": 240_000, "available_activities": ["Coffee"],
+    }
+    url = "/api/v1/profiles/companion"
+    companion = sign_up(client, "companion")
+
+    assert client.post(url, json=body, headers=sign_up(client, "customer")).status_code == 403
+    assert client.post(url, json=body, headers=companion).status_code == 201
+    assert client.post(url, json=body, headers=companion).status_code == 409

@@ -3,9 +3,14 @@ from sqlalchemy.exc import IntegrityError
 from sqlalchemy.orm import Session
 
 from app.api.dependencies import get_current_user
-from app.contracts import CustomerProfileCreate, CustomerProfileResponse
+from app.contracts import (
+    CompanionProfileCreate,
+    CompanionProfileResponse,
+    CustomerProfileCreate,
+    CustomerProfileResponse,
+)
 from app.database import get_db
-from app.models import CustomerProfile, User, UserRole
+from app.models import CompanionProfile, CustomerProfile, User, UserRole
 
 router = APIRouter(prefix="/profiles", tags=["profiles"])
 
@@ -30,3 +35,13 @@ def create_customer_profile(
 ) -> CustomerProfile:
     profile = CustomerProfile(user_id=user.id, **payload.model_dump())
     return save_profile(db, user, UserRole.customer, profile)
+
+
+@router.post("/companion", response_model=CompanionProfileResponse, status_code=201)
+def create_companion_profile(
+    payload: CompanionProfileCreate,
+    user: User = Depends(get_current_user),
+    db: Session = Depends(get_db),
+) -> CompanionProfile:
+    profile = CompanionProfile(user_id=user.id, **payload.model_dump())
+    return save_profile(db, user, UserRole.companion, profile)
