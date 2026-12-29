@@ -1,4 +1,4 @@
-import { CalendarDays, Clock3, MapPin, Search, Sparkles } from 'lucide-react'
+import { Search } from 'lucide-react'
 import { useEffect, useState } from 'react'
 import type { SearchFilters } from '../types'
 
@@ -60,7 +60,7 @@ export function SearchBar({ initialActivity = '', onSearch }: SearchBarProps) {
   }
 
   const fieldClass =
-    'h-12 w-full rounded-xl border border-white/20 bg-white/10 px-10 text-sm text-cream outline-none transition placeholder:text-cream/50 focus:border-gold focus:ring-2 focus:ring-gold/30'
+    'h-12 w-full rounded-xl border border-white/20 bg-white/10 px-4 text-sm text-cream outline-none transition placeholder:text-cream/50 focus:border-gold focus:ring-2 focus:ring-gold/30'
 
   return (
     <form
@@ -74,11 +74,6 @@ export function SearchBar({ initialActivity = '', onSearch }: SearchBarProps) {
           <span className="mb-1.5 block text-xs font-semibold uppercase tracking-[0.16em] text-cream/65">
             City
           </span>
-          <MapPin
-            aria-hidden="true"
-            size={16}
-            className="absolute bottom-4 left-3.5 text-gold"
-          />
           <select
             value={filters.city}
             onChange={(event) => update('city', event.target.value)}
@@ -102,11 +97,6 @@ export function SearchBar({ initialActivity = '', onSearch }: SearchBarProps) {
           <span className="mb-1.5 block text-xs font-semibold uppercase tracking-[0.16em] text-cream/65">
             Activity
           </span>
-          <Sparkles
-            aria-hidden="true"
-            size={16}
-            className="absolute bottom-4 left-3.5 text-gold"
-          />
           <select
             value={filters.activity}
             onChange={(event) => update('activity', event.target.value)}
@@ -130,11 +120,6 @@ export function SearchBar({ initialActivity = '', onSearch }: SearchBarProps) {
           <span className="mb-1.5 block text-xs font-semibold uppercase tracking-[0.16em] text-cream/65">
             Date
           </span>
-          <CalendarDays
-            aria-hidden="true"
-            size={16}
-            className="absolute bottom-4 left-3.5 text-gold"
-          />
           <input
             type="date"
             min={today}
@@ -155,11 +140,6 @@ export function SearchBar({ initialActivity = '', onSearch }: SearchBarProps) {
           <span className="mb-1.5 block text-xs font-semibold uppercase tracking-[0.16em] text-cream/65">
             Duration
           </span>
-          <Clock3
-            aria-hidden="true"
-            size={16}
-            className="absolute bottom-4 left-3.5 text-gold"
-          />
           <select
             value={filters.duration}
             onChange={(event) => update('duration', event.target.value)}

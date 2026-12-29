@@ -1,0 +1,9 @@
+TIMEMATE DEMO RECEIPT
+This is a simulated transaction. No real payment was processed.
+
+Transaction: PAY-DEMO-TM-DEMO-2401
+Booking: TM-DEMO-2401
+Status: Paid
+Booking amount: INR 4,800.00
+Platform fee: INR 480.00
+Total: INR 5,280.00
