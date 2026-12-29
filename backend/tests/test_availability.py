@@ -31,3 +31,11 @@ def test_add_slot_and_reject_bad_ones(client) -> None:
     assert client.post(URL, json=slot(50), headers=headers).status_code == 409
     assert client.post(URL, json=slot(-5), headers=headers).status_code == 422
     assert client.post(URL, json=slot(100, 0), headers=headers).status_code == 422
+
+
+def test_list_upcoming_slots(client) -> None:
+    headers = companion(client)
+    created = client.post(URL, json=slot(), headers=headers).json()
+    url = f"/api/v1/companions/{created['companion_profile_id']}/availability"
+
+    assert [item["id"] for item in client.get(url, headers=headers).json()] == [created["id"]]

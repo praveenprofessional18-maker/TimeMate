@@ -1,10 +1,12 @@
 from datetime import datetime, timezone
+from uuid import UUID
 
 from fastapi import APIRouter, Depends, HTTPException
 from sqlalchemy import select
 from sqlalchemy.orm import Session
 
 from app.api.dependencies import get_current_user
+from app.api.routes.companions import find_companion
 from app.contracts import AvailabilityCreate, AvailabilityResponse
 from app.database import get_db
 from app.models import Availability, AvailabilityStatus, CompanionProfile, User
@@ -52,3 +54,22 @@ def add_availability(
     db.add(slot)
     db.commit()
     return slot
+
+
+@router.get(
+    "/companions/{companion_id}/availability",
+    response_model=list[AvailabilityResponse],
+    dependencies=[Depends(get_current_user)],
+)
+def list_availability(companion_id: UUID, db: Session = Depends(get_db)) -> list[Availability]:
+    find_companion(db, companion_id)
+    query = (
+        select(Availability)
+        .where(
+            Availability.companion_profile_id == companion_id,
+            Availability.status == AvailabilityStatus.available,
+            Availability.ends_at > datetime.now(timezone.utc),
+        )
+        .order_by(Availability.starts_at)
+    )
+    return list(db.scalars(query))
