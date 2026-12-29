@@ -16,11 +16,18 @@ type RequestOptions = {
   token?: string | null
 }
 
+const isRecord = (value: unknown): value is Record<string, unknown> =>
+  typeof value === 'object' && value !== null && !Array.isArray(value)
+
 const errorMessage = (data: unknown) => {
-  const detail = (data as { detail?: unknown } | null)?.detail
+  const detail = isRecord(data) ? data.detail : undefined
   if (typeof detail === 'string') return detail
   if (Array.isArray(detail)) {
-    return detail.map((item: { msg?: string }) => item.msg).join(' ')
+    const messages = detail.flatMap((item) => {
+      if (typeof item === 'string') return [item]
+      return isRecord(item) && typeof item.msg === 'string' ? [item.msg] : []
+    })
+    if (messages.length) return messages.join(' ')
   }
   return 'Something went wrong. Please try again.'
 }
