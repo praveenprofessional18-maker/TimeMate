@@ -8,7 +8,15 @@ from sqlalchemy.orm import Session
 from app.api.dependencies import get_current_user
 from app.contracts import BookingCreate, BookingResponse
 from app.database import get_db
-from app.models import Booking, BookingStatus, CompanionProfile, User, UserRole
+from app.models import (
+    Availability,
+    AvailabilityStatus,
+    Booking,
+    BookingStatus,
+    CompanionProfile,
+    User,
+    UserRole,
+)
 from app.services.pricing import booking_amount_paise, platform_fee_paise
 
 router = APIRouter(prefix="/bookings", tags=["bookings"])
@@ -31,6 +39,18 @@ def has_overlap(db: Session, companion_id: UUID, start: datetime, end: datetime)
         as_utc(item.starts_at) + timedelta(minutes=item.duration_minutes) > start
         for item in active
     )
+
+
+def is_available(db: Session, companion_id: UUID, start: datetime, end: datetime) -> bool:
+    slot = db.scalar(
+        select(Availability.id).where(
+            Availability.companion_profile_id == companion_id,
+            Availability.status == AvailabilityStatus.available,
+            Availability.starts_at <= start,
+            Availability.ends_at >= end,
+        )
+    )
+    return slot is not None
 
 
 @router.post("", response_model=BookingResponse, status_code=status.HTTP_201_CREATED)
@@ -58,6 +78,9 @@ def create_booking(
     ends_at = starts_at + timedelta(minutes=payload.duration_minutes)
     if has_overlap(db, companion.id, starts_at, ends_at):
         raise HTTPException(status.HTTP_409_CONFLICT, "Time slot is already taken.")
+
+    if not is_available(db, companion.id, starts_at, ends_at):
+        raise HTTPException(status.HTTP_409_CONFLICT, "Companion is not available then.")
 
     amount = booking_amount_paise(companion.hourly_rate_paise, payload.duration_minutes)
     booking = Booking(
