@@ -38,3 +38,10 @@ def test_me_requires_a_valid_token(client) -> None:
     bad = {"Authorization": "Bearer nonsense"}
     assert client.get(f"{AUTH}/me", headers=bad).status_code == 401
     assert client.get(f"{AUTH}/me").status_code == 401
+
+
+def test_logout_revokes_the_token(client) -> None:
+    headers = auth_header(client)
+
+    assert client.post(f"{AUTH}/logout", headers=headers).status_code == 204
+    assert client.get(f"{AUTH}/me", headers=headers).status_code == 401

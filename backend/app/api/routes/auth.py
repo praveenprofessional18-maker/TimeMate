@@ -6,7 +6,7 @@ from sqlalchemy.orm import Session
 from app.api.dependencies import get_current_session, get_current_user
 from app.contracts import Credentials, RegisterRequest, TokenResponse, UserResponse
 from app.database import get_db
-from app.models import User, UserRole
+from app.models import AuthSession, User, UserRole
 from app.services.passwords import hash_password, verify_password
 from app.services.tokens import create_session
 
@@ -44,3 +44,12 @@ def login(payload: Credentials, db: Session = Depends(get_db)) -> TokenResponse:
 @router.get("/me", response_model=UserResponse)
 def me(user: User = Depends(get_current_user)) -> User:
     return user
+
+
+@router.post("/logout", status_code=status.HTTP_204_NO_CONTENT)
+def logout(
+    session: AuthSession = Depends(get_current_session),
+    db: Session = Depends(get_db),
+) -> None:
+    db.delete(session)
+    db.commit()
