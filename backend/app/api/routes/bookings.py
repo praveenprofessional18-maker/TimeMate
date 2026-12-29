@@ -112,3 +112,27 @@ def get_booking(
     db: Session = Depends(get_db),
 ) -> Booking:
     return find_booking(db, user, reference_id)
+
+
+def change_status(
+    db: Session, booking: Booking, allowed: set[BookingStatus], new: BookingStatus
+) -> Booking:
+    if booking.status not in allowed:
+        raise HTTPException(
+            status.HTTP_409_CONFLICT,
+            f"Booking is already {booking.status.value}.",
+        )
+    booking.status = new
+    db.commit()
+    return booking
+
+
+@router.post("/{reference_id}/cancel", response_model=BookingResponse)
+def cancel_booking(
+    reference_id: str,
+    user: User = Depends(get_current_user),
+    db: Session = Depends(get_db),
+) -> Booking:
+    booking = find_booking(db, user, reference_id)
+    active = {BookingStatus.pending, BookingStatus.accepted}
+    return change_status(db, booking, active, BookingStatus.cancelled)

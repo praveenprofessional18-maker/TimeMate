@@ -90,3 +90,12 @@ def test_booking_is_hidden_from_other_users(client, people) -> None:
 
     assert client.get(url, headers=people["customer"]).status_code == 200
     assert client.get(url, headers=people["other"]).status_code == 404
+
+
+def test_booking_can_be_cancelled_only_once(client, people) -> None:
+    url = f"{URL}/{book(client, people).json()['reference_id']}/cancel"
+
+    first = client.post(url, headers=people["customer"])
+    assert first.json()["status"] == "cancelled"
+    assert client.post(url, headers=people["customer"]).status_code == 409
+    assert book(client, people).status_code == 201
