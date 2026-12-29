@@ -35,3 +35,7 @@ def test_listing_requires_login_and_hides_private_fields(client, viewer) -> None
     first = client.get(URL, headers=viewer).json()[0]
     assert not {"date_of_birth", "user_id"} & first.keys()
     assert names(client, viewer) == ["Arjun", "Karan"]
+
+
+def test_filter_by_city_ignores_case(client, viewer) -> None:
+    assert names(client, viewer, city="chennai") == ["Karan"]

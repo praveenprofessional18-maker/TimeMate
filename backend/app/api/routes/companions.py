@@ -1,5 +1,5 @@
 from fastapi import APIRouter, Depends
-from sqlalchemy import select
+from sqlalchemy import func, select
 from sqlalchemy.orm import Session
 
 from app.api.dependencies import get_current_user
@@ -24,6 +24,11 @@ def visible_companions():
 
 
 @router.get("", response_model=list[CompanionPublic])
-def list_companions(db: Session = Depends(get_db)) -> list[CompanionProfile]:
+def list_companions(
+    city: str | None = None,
+    db: Session = Depends(get_db),
+) -> list[CompanionProfile]:
     query = visible_companions()
+    if city:
+        query = query.where(func.lower(CompanionProfile.city) == city.strip().lower())
     return list(db.scalars(query))
