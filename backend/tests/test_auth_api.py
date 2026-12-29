@@ -24,3 +24,17 @@ def test_login_returns_token_only_for_valid_credentials(client) -> None:
     assert login(client).json()["access_token"]
     assert login(client, password="wrong password").status_code == 401
     assert login(client, email="b@example.com").status_code == 401
+
+
+def auth_header(client):
+    register(client)
+    return {"Authorization": f"Bearer {login(client).json()['access_token']}"}
+
+
+def test_me_requires_a_valid_token(client) -> None:
+    headers = auth_header(client)
+
+    assert client.get(f"{AUTH}/me", headers=headers).json()["email"] == ACCOUNT["email"]
+    bad = {"Authorization": "Bearer nonsense"}
+    assert client.get(f"{AUTH}/me", headers=bad).status_code == 401
+    assert client.get(f"{AUTH}/me").status_code == 401

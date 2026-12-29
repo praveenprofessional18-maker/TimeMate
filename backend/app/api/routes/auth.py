@@ -3,6 +3,7 @@ from sqlalchemy import select
 from sqlalchemy.exc import IntegrityError
 from sqlalchemy.orm import Session
 
+from app.api.dependencies import get_current_session, get_current_user
 from app.contracts import Credentials, RegisterRequest, TokenResponse, UserResponse
 from app.database import get_db
 from app.models import User, UserRole
@@ -38,3 +39,8 @@ def login(payload: Credentials, db: Session = Depends(get_db)) -> TokenResponse:
     if not (valid and user and user.password_hash and user.is_active):
         raise HTTPException(status.HTTP_401_UNAUTHORIZED, "Invalid email or password.")
     return TokenResponse(access_token=create_session(db, user))
+
+
+@router.get("/me", response_model=UserResponse)
+def me(user: User = Depends(get_current_user)) -> User:
+    return user
